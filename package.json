@@ -1,0 +1,10 @@
+{
+  "name": "devil-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Devil Games: Soul Link, Poker Memory, เกมกำแพง, Hit & Stay เล่นออนไลน์กับเพื่อน",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/e2e.test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

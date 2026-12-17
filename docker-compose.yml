@@ -1,0 +1,13 @@
+services:
+  devil-games:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # อยู่หลัง reverse proxy (Caddy/nginx/Traefik) ให้เปิดบรรทัดนี้
+      # TRUST_PROXY: "1"
+      # จำกัดโดเมนที่เชื่อม WebSocket ได้ เช่น https://games.example.com
+      # ALLOWED_ORIGINS: "https://games.example.com"
+      MAX_ROOMS: "300"
+      TURN_MS: "30000"
