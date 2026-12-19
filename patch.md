@@ -53,7 +53,7 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 
 ## 8. Version and patch note
 
-- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.1.2 (V1.1.0 plus two fixes: offline game clocks are paused while the home menu is shown, and the Hit & Stay table reserves space when a hand grows to a second row of cards); the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
+- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.2.0 (V1.1.0 plus the fixes of V1.1.1 and V1.1.2, and everything added after them: a Settings menu (gear button on the home menu and in the game header) holding the language choice and the theme; seven themes (the original Dark, Rose, Midnight, Berry, Sky, Earth, Sand) that colour the page, the cards and the Soul Link and Wall boards; a complete English layer for the home menu, Wall Game, Hit & Stay, the online room panel, server error messages and the patch notes, driven by a phrase table at the end of `public/index.html` (Soul Link and Poker Memory keep their own dictionaries); and a clock fix so offline Soul Link and Poker clocks only run while their own game is on screen); the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
 
 ## Files changed
 
@@ -65,7 +65,7 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 
 ## Known limitations
 
-- Returning to the menu during an offline game does not pause that game's timer.
+- Online room timers are controlled by the server and cannot be paused from the client.
 - Menu text is Thai only, matching the rest of the app.
 - Two-column layouts apply to Soul Link and Poker Memory only.
 - The number of offline bots is fixed when a match starts; the other Poker settings apply on the next deal.

@@ -363,6 +363,7 @@ details p{color:var(--mute);margin:8px 0 0}
 #homeMenu h1 span{color:var(--p1)}
 #homeMenu .hsub{color:var(--mute);margin:0}
 #homeMenu .hpatch{position:absolute;top:12px;right:0}
+#homeMenu .hset{right:auto;left:0}
 #homeMenu .hver{margin-top:auto;color:var(--mute);font-size:.85rem;letter-spacing:.04em}
 #pnCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:left}
 #pnCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
@@ -375,13 +376,47 @@ details p{color:var(--mute);margin:8px 0 0}
 #homeMenu .hb small{color:var(--mute);font-weight:400;font-size:.8rem}
 #homeMenu .hb.on{border-color:var(--p1);color:var(--p1)}
 #homeMenu .hb:hover{border-color:var(--p1)}
+/* ---- settings modal + themes ---- */
+#setCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:16px;text-align:left}
+#setCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
+#setCard .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute)}
+#setCard .srow.col{flex-direction:column;align-items:stretch;gap:8px}
+#setCard select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+#setCard .pnx{align-self:center}
+#themeBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+#themeBtns button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:10px;font-size:.85rem}
+#themeBtns button[aria-pressed=true]{border-color:var(--p1);box-shadow:0 0 0 2px var(--p1)}
+#themeBtns i{display:block;width:100%;height:26px;border-radius:6px;border:1px solid #8886}
+/* ---- themes: page, boards and cards share one palette ---- */
+:root{--bd-hd:#1f2350;--bd-on:#3a4190;--bd-line:#2c3160;--bd-cell:#262a58;--bd-a:#1d2045;--bd-b:#1a1d3d;--bd-block:#0b0c1e;--bd-mute:#9a9fcf;--bd-text:#ffffff;--bd-whd:#232850;--bd-wcell:#12142a}
+[data-theme="rose"]{--bg:#FFF1E4;--panel:#FFE4E9;--line:#EDBECA;--text:#4a1f2c;--mute:#8a4a5c;--p1:#B8566E;--p2:#c9772f;--bd-hd:#EDBECA;--bd-on:#CB7087;--bd-line:#e3b0be;--bd-cell:#f0cdd5;--bd-a:#FFF8F3;--bd-b:#FFEFE6;--bd-block:#d9a9b5;--bd-mute:#8a4a5c;--bd-text:#ffffff;--bd-whd:#EDBECA;--bd-wcell:#FFF8F3;--sk-face:#FFF8F3;--sk-ink:#5b2535;--sk-red:#b8324f;--sk-edge:#CB7087;--sk-back:repeating-linear-gradient(45deg,#CB7087 0 6px,#b95f77 6px 12px);--sk-backfg:#FFF1E4;--sk-backedge:#FFD6DC;--sk-neg:#5b2535;--sk-negfg:#FFD6DC;color-scheme:light}
+body[data-theme="rose"] #viewHit{--hbg:#FFF1E4;--hpanel:#FFE4E9;--hline:#EDBECA;--text:#4a1f2c;--mute:#8a4a5c}
+[data-theme="midnight"]{--bg:#0B132B;--panel:#1C2541;--line:#3A506B;--text:#e8f6f5;--mute:#9db8cc;--p1:#5BC0BE;--p2:#f2b45a;--bd-hd:#1C2541;--bd-on:#3A506B;--bd-line:#3A506B;--bd-cell:#26324f;--bd-a:#121b36;--bd-b:#0f1730;--bd-block:#060b1a;--bd-mute:#8fb0c9;--bd-text:#ffffff;--bd-whd:#1C2541;--bd-wcell:#0B132B;--sk-face:#e8f6f5;--sk-ink:#0B132B;--sk-red:#d6455d;--sk-edge:#5BC0BE;--sk-back:repeating-linear-gradient(45deg,#3A506B 0 6px,#1C2541 6px 12px);--sk-backfg:#5BC0BE;--sk-backedge:#5BC0BE;--sk-neg:#0B132B;--sk-negfg:#5BC0BE}
+body[data-theme="midnight"] #viewHit{--hbg:#0B132B;--hpanel:#1C2541;--hline:#3A506B;--text:#e8f6f5;--mute:#9db8cc}
+[data-theme="berry"]{--bg:#1D356D;--panel:#52366F;--line:#86396E;--text:#fff0f6;--mute:#d9b3d0;--p1:#ff7aa8;--p2:#ffc36b;--bd-hd:#52366F;--bd-on:#C23E73;--bd-line:#86396E;--bd-cell:#3f2a63;--bd-a:#243a78;--bd-b:#1f3370;--bd-block:#101c45;--bd-mute:#d9b3d0;--bd-text:#ffffff;--bd-whd:#52366F;--bd-wcell:#1D356D;--sk-face:#fbeaf2;--sk-ink:#1D356D;--sk-red:#C23E73;--sk-edge:#86396E;--sk-back:repeating-linear-gradient(45deg,#52366F 0 6px,#3f2a5a 6px 12px);--sk-backfg:#FFD6DC;--sk-backedge:#C23E73;--sk-neg:#1D356D;--sk-negfg:#fbeaf2}
+body[data-theme="berry"] #viewHit{--hbg:#1D356D;--hpanel:#52366F;--hline:#86396E;--text:#fff0f6;--mute:#d9b3d0}
+[data-theme="sky"]{--bg:#F0EFE0;--panel:#FBFAF0;--line:#a9d8e6;--text:#1c2d5c;--mute:#3f6f99;--p1:#3a78b0;--p2:#d9722f;--bd-hd:#cdeaf2;--bd-on:#4688BD;--bd-line:#a9d8e6;--bd-cell:#bfe3ee;--bd-a:#FBFAF0;--bd-b:#F0EFE0;--bd-block:#b7c9d6;--bd-mute:#3f6f99;--bd-text:#ffffff;--bd-whd:#cdeaf2;--bd-wcell:#FBFAF0;--sk-face:#ffffff;--sk-ink:#304B8E;--sk-red:#d4472f;--sk-edge:#4688BD;--sk-back:repeating-linear-gradient(45deg,#4688BD 0 6px,#304B8E 6px 12px);--sk-backfg:#F0EFE0;--sk-backedge:#83D7EA;--sk-neg:#304B8E;--sk-negfg:#F0EFE0;color-scheme:light}
+body[data-theme="sky"] #viewHit{--hbg:#F0EFE0;--hpanel:#FBFAF0;--hline:#a9d8e6;--text:#1c2d5c;--mute:#3f6f99}
+[data-theme="earth"]{--bg:#1F3123;--panel:#2a4230;--line:#4a6a50;--text:#F0DFC1;--mute:#CFAC7F;--p1:#E08A2C;--p2:#CFAC7F;--bd-hd:#34503a;--bd-on:#BE6C11;--bd-line:#4a6a50;--bd-cell:#2f4a36;--bd-a:#223829;--bd-b:#1b2e22;--bd-block:#0f1a13;--bd-mute:#CFAC7F;--bd-text:#ffffff;--bd-whd:#34503a;--bd-wcell:#1F3123;--sk-face:#F0DFC1;--sk-ink:#1F3123;--sk-red:#a8470d;--sk-edge:#BE6C11;--sk-back:repeating-linear-gradient(45deg,#BE6C11 0 6px,#9a560d 6px 12px);--sk-backfg:#F0DFC1;--sk-backedge:#CFAC7F;--sk-neg:#1F3123;--sk-negfg:#CFAC7F}
+body[data-theme="earth"] #viewHit{--hbg:#1F3123;--hpanel:#2a4230;--hline:#4a6a50;--text:#F0DFC1;--mute:#CFAC7F}
+[data-theme="sand"]{--bg:#F9F8F6;--panel:#ffffff;--line:#D9CFC7;--text:#3b3128;--mute:#7b6a58;--p1:#8f7650;--p2:#b5651d;--bd-hd:#EFE9E3;--bd-on:#C9B59C;--bd-line:#D9CFC7;--bd-cell:#e6ddd5;--bd-a:#ffffff;--bd-b:#f5f1ed;--bd-block:#d8cdc2;--bd-mute:#7b6a58;--bd-text:#3b3128;--bd-whd:#EFE9E3;--bd-wcell:#ffffff;--sk-face:#ffffff;--sk-ink:#3b3128;--sk-red:#b5481f;--sk-edge:#C9B59C;--sk-back:repeating-linear-gradient(45deg,#C9B59C 0 6px,#b8a285 6px 12px);--sk-backfg:#F9F8F6;--sk-backedge:#D9CFC7;--sk-neg:#3b3128;--sk-negfg:#EFE9E3;color-scheme:light}
+body[data-theme="sand"] #viewHit{--hbg:#F9F8F6;--hpanel:#ffffff;--hline:#D9CFC7;--text:#3b3128;--mute:#7b6a58}
+body[data-theme="rose"] #viewHit .tablewrap,body[data-theme="sky"] #viewHit .tablewrap,body[data-theme="sand"] #viewHit .tablewrap{color:#efeeff;--text:#efeeff;--mute:#9aa0d6;--hpanel:#17193a;--hline:#2d3170}
+body[data-theme] .card:not(.down):not(.empty){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
+body[data-theme] .card.red:not(.down):not(.empty){color:var(--sk-red)}
+body[data-theme] .card.down{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
+body[data-theme] #viewHit .pc:not(.back):not(.neg):not(.hid),body[data-theme] .hcard:not(.back):not(.neg){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
+body[data-theme] #viewHit .pc.neg:not(.hid),body[data-theme] .hcard.neg{background:var(--sk-neg);color:var(--sk-negfg);border-color:var(--sk-edge)}
+body[data-theme] #viewHit .pc.back,body[data-theme] .hcard.back{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
+html[lang="en"] #viewHit .me .pc.open::after{content:'Open'}
+html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <header>
     <h1 id="gameTitle">Soul <span>Link</span></h1>
-    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
+    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="setBtn" type="button" aria-label="Settings" title="การตั้งค่า / Settings">⚙ ตั้งค่า</button><button id="langBtn" type="button" aria-label="Language" hidden></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button type="button" role="tab" id="tabLink" aria-selected="true">Soul Link</button>
@@ -391,6 +426,7 @@ details p{color:var(--mute);margin:8px 0 0}
   </nav>
   <div id="netBar" hidden></div>
   <div id="homeMenu">
+    <button type="button" class="hpatch hset" id="homeSet">⚙ ตั้งค่า</button>
     <button type="button" class="hpatch" id="homePatch">📝 Patch note</button>
     <h1>Devil <span>Games</span></h1>
     <p class="hsub">เลือกวิธีเล่น</p>
@@ -578,6 +614,7 @@ details p{color:var(--mute);margin:8px 0 0}
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
+<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
 <div class="overlay" id="pnOv"><div id="pnCard"></div></div>
 
 <div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
@@ -1303,7 +1340,7 @@ function botAct(){
   }else if(G.phase==="verify")botVerify();
 }
 function botMaybeAct(){
-  if(botTimer||!botTurn()||G.pausedAt||VIEW!=="link")return;
+  if(botTimer||!botTurn()||G.pausedAt||VIEW!=="link"||menuOn())return;
   botTimer=setTimeout(function(){botTimer=0;if(botTurn()&&!G.pausedAt&&VIEW==="link")botAct();},G.phase==="verify"?600:750);
 }
 
@@ -1316,19 +1353,19 @@ function render(){
   /* spreadsheet-style headers: column letters on top, row numbers on the left */
   for(var hc=0;hc<N;hc++){
     var on=G.hover&&G.hover[1]===hc;
-    h+='<rect x="'+(M+hc*S)+'" y="0" width="'+S+'" height="'+M+'" fill="'+(on?"#3a4190":"#1f2350")+'" stroke="#2c3160"/>';
-    h+='<text x="'+(M+hc*S+S/2)+'" y="'+(M/2+1)+'" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="'+(on?"#ffffff":"#9a9fcf")+'">'+colName(hc)+'</text>';
+    h+='<rect x="'+(M+hc*S)+'" y="0" width="'+S+'" height="'+M+'" fill="'+(on?"var(--bd-on)":"var(--bd-hd)")+'" stroke="var(--bd-line)"/>';
+    h+='<text x="'+(M+hc*S+S/2)+'" y="'+(M/2+1)+'" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="'+(on?"var(--bd-text)":"var(--bd-mute)")+'">'+colName(hc)+'</text>';
   }
   for(var hr=0;hr<N;hr++){
     var onr=G.hover&&G.hover[0]===hr;
-    h+='<rect x="0" y="'+(M+hr*S)+'" width="'+M+'" height="'+S+'" fill="'+(onr?"#3a4190":"#1f2350")+'" stroke="#2c3160"/>';
-    h+='<text x="'+(M/2)+'" y="'+(M+hr*S+S/2+1)+'" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="'+(onr?"#ffffff":"#9a9fcf")+'">'+(hr+1)+'</text>';
+    h+='<rect x="0" y="'+(M+hr*S)+'" width="'+M+'" height="'+S+'" fill="'+(onr?"var(--bd-on)":"var(--bd-hd)")+'" stroke="var(--bd-line)"/>';
+    h+='<text x="'+(M/2)+'" y="'+(M+hr*S+S/2+1)+'" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="'+(onr?"var(--bd-text)":"var(--bd-mute)")+'">'+(hr+1)+'</text>';
   }
-  h+='<rect width="'+M+'" height="'+M+'" fill="#1f2350" stroke="#2c3160"/>';
+  h+='<rect width="'+M+'" height="'+M+'" fill="var(--bd-hd)" stroke="var(--bd-line)"/>';
   h+='<g transform="translate('+M+','+M+')">';
   for(var r=0;r<N;r++)for(var c=0;c<N;c++){
     var blocked=G.blocked.has(key(r,c));
-    h+='<rect x="'+c*S+'" y="'+r*S+'" width="'+S+'" height="'+S+'" fill="'+(blocked?"#0b0c1e":((r+c)%2?"#1a1d3d":"#1d2045"))+'" stroke="#262a58" stroke-width="1"/>';
+    h+='<rect x="'+c*S+'" y="'+r*S+'" width="'+S+'" height="'+S+'" fill="'+(blocked?"var(--bd-block)":((r+c)%2?"var(--bd-b)":"var(--bd-a)"))+'" stroke="var(--bd-cell)" stroke-width="1"/>';
   }
   if(G.hover&&G.phase==="place"&&!G.cell.has(key(G.hover[0],G.hover[1]))&&!G.blocked.has(key(G.hover[0],G.hover[1]))){
     var nl=SEQ[G.pts.length];
@@ -1395,8 +1432,16 @@ function render(){
   tick();
   botMaybeAct();
 }
+function menuOn(){return $("wrap").classList.contains("home-on");}
+/* offline clocks run only while their own game is on screen; anywhere else they are frozen */
+function idleHold(g){
+  if(ON||!g||g.pausedAt)return !!(g&&g.pausedAt);
+  if(VIEW!=="link"||menuOn()){g.pausedAt=Date.now();return true;}
+  return false;
+}
 function tick(){
   if(!G||G.pausedAt)return;
+  if(G.phase!=="over"&&idleHold(G))return;
   if(G.phase==="over"){$("clock").textContent="--:--";$("barfill").style.transform="scaleX(0)";return;}
   var left=Math.max(0,G.deadline-Date.now());
   var s=Math.ceil(left/1000);
@@ -1650,7 +1695,8 @@ function pkClock(){
 }
 function pkTick(){
   if(ONP){if(VIEW==="poker")pkClock();return;}
-  if(VIEW!=="poker"||PK.phase!=="memorize"||PK.pausedAt)return;
+  if(PK.phase!=="memorize"||PK.pausedAt)return;
+  if(VIEW!=="poker"||menuOn()){PK.pausedAt=Date.now();return;}
   pkClock();
   if(PK.deadline-Date.now()<=0)startPick();
 }
@@ -1924,25 +1970,25 @@ applyLang();
     b.textContent = '';
     var rs = G.regions(), open = (S.phase === 'move' || S.phase === 'move2') ? G.targets() : [];
     function head(x, y, w, h, t) {
-      el('rect', { x: x, y: y, width: w, height: h, fill: '#232850', stroke: '#2c3160' });
-      el('text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': 14, fill: '#9a9fcf' }).textContent = t;
+      el('rect', { x: x, y: y, width: w, height: h, fill: 'var(--bd-whd)', stroke: 'var(--bd-line)' });
+      el('text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': 14, fill: 'var(--bd-mute)' }).textContent = t;
     }
     head(-26, -24, 26, 24, '');
     for (var n = 0; n < N; n++) { head(n * CELL, -24, CELL, 24, 'ABCDEFGHI'[n]); head(-26, n * CELL, 26, CELL, n + 1); }
     rs.forEach(function (r) { r.cells.forEach(function (i) {
       var o = (r.own.length === 1 && S.phase !== 'place') ? r.own[0] : -1;
       var x = (i % N) * CELL, y = ((i / N) | 0) * CELL;
-      el('rect', { x: x, y: y, width: CELL, height: CELL, fill: open.indexOf(i) >= 0 ? '#2f6f6a' : '#12142a', stroke: '#2c3160', 'stroke-width': 1.5 }, function () { act({ op: 'tap', i: i }); });
+      el('rect', { x: x, y: y, width: CELL, height: CELL, fill: open.indexOf(i) >= 0 ? '#2f6f6a' : 'var(--bd-wcell)', stroke: 'var(--bd-line)', 'stroke-width': 1.5 }, function () { act({ op: 'tap', i: i }); });
       if (o >= 0) el('rect', { x: x + 2, y: y + 2, width: CELL - 4, height: CELL - 4, fill: COL[o], opacity: S.over ? 0.5 : 0.2, 'pointer-events': 'none' });
     }); });
     S.pieces.forEach(function (q, k) {
       var x = (q.i % N) * CELL + 25, y = ((q.i / N) | 0) * CELL + 25, z = k === S.sel ? 18 : 15;
-      var a = { fill: COL[q.p], stroke: k === S.sel ? '#ecebff' : '#12142a', 'stroke-width': 3 };
+      var a = { fill: COL[q.p], stroke: k === S.sel ? 'var(--text)' : 'var(--bd-wcell)', 'stroke-width': 3 };
       var at = q.sq ? { x: x - z, y: y - z, width: 2 * z, height: 2 * z } : { cx: x, cy: y, r: z };
       for (var kk in a) at[kk] = a[kk];
       el(q.sq ? 'rect' : 'circle', at, function () { act({ op: 'tap', i: q.i }); });
     });
-    el('rect', { x: 0, y: 0, width: N * CELL, height: N * CELL, fill: 'none', stroke: '#5ad1c6', 'stroke-width': 3 });
+    el('rect', { x: 0, y: 0, width: N * CELL, height: N * CELL, fill: 'none', stroke: 'var(--p1)', 'stroke-width': 3 });
     function line(i, d, a, fn) {
       var x = (i % N) * CELL, y = ((i / N) | 0) * CELL;
       var p = [[x, y, x + CELL, y], [x + CELL, y, x + CELL, y + CELL], [x, y + CELL, x + CELL, y + CELL], [x, y, x, y + CELL]][d];
@@ -1972,7 +2018,7 @@ applyLang();
     }, 800);
     msg.textContent = ''; msg.style.color = COL[cur];
     if (S.over) {
-      msg.style.color = '#ecebff';
+      msg.style.color = 'var(--text)';
       var r = G.result(), win = r.win.map(function (p) { return NAME[p]; });
       msg.textContent = (win.length > 1 ? 'เสมอ: ' + win.join(', ') : 'ฝั่ง' + win[0] + 'ชนะ!') + ' (' + r.sc.map(function (s) { return NAME[s.p] + ' ' + s.t; }).join(' · ') + ')';
     } else {
@@ -2643,8 +2689,15 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.1.2';
+  var APP_VERSION = '1.2.0';
   var NOTES = [
+    { v: '1.2.0', d: '2026-12-19', items: [
+      'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙ ในหน้าเมนูและในเกม): เลือกภาษาและธีมได้ที่นี่ ค่าที่เลือกจะถูกจำไว้ในเบราว์เซอร์',
+      'ธีมสี 7 แบบ (Dark เดิม, Rose, Midnight, Berry, Sky, Earth, Sand) เปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง)',
+      'ภาษาอังกฤษครอบคลุมทุกหน้า: เมนู เกมกำแพง Hit & Stay แผงออนไลน์ และ Patch note',
+  
+    'แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว'
+    ] },
     { v: '1.1.2', d: '2026-12-19', items: ['แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว'] },
     { v: '1.1.1', d: '2026-12-19', items: ['แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)'] },
     { v: '1.1.0', d: '2026-12-19', items: [
@@ -2675,6 +2728,235 @@ return { createGame };
   $('homePatch').addEventListener('click', showNotes);
   $('pnOv').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   if (!inRoomLink()) showMenu();   // ลิงก์เชิญหรือกลับเข้าห้องเดิมข้ามเมนูไปที่เกมเลย
+})();
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['rose', 'Rose', '#FFF1E4,#CB7087'], ['midnight', 'Midnight', '#0B132B,#5BC0BE'], ['berry', 'Berry', '#1D356D,#C23E73'], ['sky', 'Sky', '#F0EFE0,#4688BD'], ['earth', 'Earth', '#1F3123,#BE6C11'], ['sand', 'Sand', '#F9F8F6,#C9B59C']];
+  var TXT = {
+    th: { title: 'ตั้งค่า', lang: 'ภาษา', theme: 'ธีม (หน้าเว็บ ไพ่ และกระดาน)', close: 'ปิด', btn: '⚙ ตั้งค่า' },
+    en: { title: 'Settings', lang: 'Language', theme: 'Theme (page, cards and boards)', close: 'Close', btn: '⚙ Settings' }
+  };
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function setAttr(a, v) { [document.documentElement, document.body].forEach(function (el) { if (v) el.setAttribute(a, v); else el.removeAttribute(a); }); }
+  var theme = get('devilGamesTheme'); if (!THEMES.some(function (t) { return t[0] === theme; })) theme = '';
+  setAttr('data-theme', theme);
+  var box = $('themeBtns');
+  THEMES.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0];
+    var sw = document.createElement('i'), c = t[2].split(',');
+    sw.style.background = 'linear-gradient(135deg,' + c[0] + ' 60%,' + c[1] + ' 60%)';
+    b.appendChild(sw); b.appendChild(document.createTextNode(t[1]));
+    b.addEventListener('click', function () { theme = t[0]; setAttr('data-theme', theme); put('devilGamesTheme', theme); mark(); });
+    box.appendChild(b);
+  });
+  function mark() { Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.dataset.t === theme ? 'true' : 'false'); }); }
+  function curLang() { return document.documentElement.lang === 'en' ? 'en' : 'th'; }
+  function labels() {
+    var x = TXT[curLang()];
+    $('setTitle').textContent = x.title; $('setLangL').textContent = x.lang; $('setThemeL').textContent = x.theme;
+    $('setClose').textContent = x.close; $('langSel').value = curLang();
+    $('setBtn').textContent = x.btn; $('homeSet').textContent = x.btn;
+  }
+  $('langSel').addEventListener('change', function () {
+    var l = this.value === 'en' ? 'en' : 'th';
+    put('sl-lang', l); if (window.SoulLink && window.SoulLink.setLang) window.SoulLink.setLang(l); labels();
+  });
+  function open() { labels(); mark(); $('setOv').classList.add('show'); }
+  function close() { $('setOv').classList.remove('show'); }
+  $('setBtn').addEventListener('click', open); $('homeSet').addEventListener('click', open); $('setClose').addEventListener('click', close);
+  $('setOv').addEventListener('click', function (e) { if (e.target === this) close(); });
+  labels();
+})();
+</script>
+<script>
+/* English layer for the parts of the UI that are written in Thai (home menu, Wall, Hit & Stay, online panel, patch notes).
+   Soul Link and Poker Memory have their own dictionaries. When the language is English, Thai text nodes and
+   attributes are rewritten from this table (originals are kept so switching back restores them). */
+(function () {
+  'use strict';
+  var COLORS = { 'แดง': 'Red', 'น้ำเงิน': 'Blue', 'เขียว': 'Green', 'เหลือง': 'Yellow' };
+  var C = '(แดง|น้ำเงิน|เขียว|เหลือง)';
+  /* exact (whole text node, trimmed) */
+  var EXACT = {
+    'เกม': 'Wall ', 'กำแพง': 'Game', 'เกมกำแพง': 'Wall Game', 'ผู้เล่น': 'Players', 'กลาง': 'Medium', 'ง่าย': 'Easy', 'ยาก': 'Hard',
+    'ปิด': 'Close', 'ออก': 'Leave', 'ห้อง': 'Room', 'ตั้งค่า': 'Settings', 'กติกา': 'Rules', 'คุณ': 'You', 'บอท': 'Bot',
+    'นำ': 'Lead', 'ตกรอบ': 'Out', 'พร้อม': 'Ready'
+  };
+  /* regex rules (dynamic text), applied first */
+  var RX = [
+    [new RegExp('ตาฝั่ง' + C, 'g'), function (m, c) { return "Turn of " + COLORS[c]; }],
+    [new RegExp('บอทฝั่ง' + C + 'กำลังคิด…', 'g'), function (m, c) { return 'Bot (' + COLORS[c] + ') is thinking…'; }],
+    [new RegExp('ฝั่ง' + C + 'ชนะ!', 'g'), function (m, c) { return COLORS[c] + ' wins!'; }],
+    [new RegExp('คุณคือฝั่ง' + C, 'g'), function (m, c) { return 'You are ' + COLORS[c]; }],
+    [new RegExp('\\(ฝั่ง' + C + '\\) เดิน…', 'g'), function (m, c) { return '(' + COLORS[c] + ') to move…'; }],
+    [/ใบที่ (\d+)/g, 'card $1']
+  ];
+  /* phrases (substring), longest first */
+  var PH = [
+    ['ออกจากห้องและกลับเมนูหลัก?', 'Leave the room and return to the main menu?'],
+    ['เล่นกับเพื่อน สร้างห้องหรือเข้าห้องด้วยรหัส', 'Play with friends: create a room or join with a code'],
+    ['เล่นกับคอมพิวเตอร์ หรือผลัดกันบนเครื่องนี้', 'Play against the computer, or take turns on this device'],
+    ['เลือกวิธีเล่น', 'Choose how to play'], ['เล่นออนไลน์กับเพื่อน', 'Play online with friends'],
+    ['เล่นออนไลน์', 'Play online'], ['เล่นออฟไลน์', 'Play offline'], ['ออนไลน์', 'Online'], ['เมนู', 'Menu'],
+    /* Wall */
+    ['หมากต่อคน', 'Pieces each'], ['เล่นกับบอท', 'Play vs bot'], ['เริ่มเกมใหม่', 'New game'],
+    ['วางหมากวงกลมลงช่องว่าง', 'place a circle piece on an empty cell'], ['วางหมากสี่เหลี่ยมลงช่องว่าง', 'place a square piece on an empty cell'],
+    ['เลือกหมากของคุณ', 'select one of your pieces'], ['แตะช่องสีเหลืองเพื่อเดิน', 'tap a yellow cell to move'],
+    ['เลี้ยว: แตะช่องสีเหลือง', 'turn: tap a yellow cell'], ['แตะเส้นประเพื่อวางกำแพง', 'tap a dashed line to place a wall'],
+    ['แตะกำแพงเส้นประที่ต้องการทุบ', 'tap the dashed wall you want to smash'], ['ย้อนการเดิน', 'Undo move'], ['ยกเลิก', 'Cancel'],
+    ['🔨 ทุบกำแพง', '🔨 Smash wall'], ['ข้ามตาที่ค้าง', 'Skip stuck turn'], ['เสมอ: ', 'Draw: '], ['กลับห้องรอ / เล่นใหม่', 'Back to lobby / play again'],
+    ['คุณกำลังดูอยู่ (ห้องเต็มหรือเริ่มเกมแล้ว)', 'You are watching (room full or game already started)'], ['คุณกำลังดูอยู่', 'You are watching'],
+    ['รอ ', 'Waiting for '], ['กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9', 'Board: 2 players 7×7 · 3 players 8×8 · 4 players 9×9'],
+    ['1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)', '1. Take turns placing pieces on empty cells until all are placed (the second round runs in reverse order).'],
+    ['2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพงหรือหยุดทับหมากอื่น',
+     '2. On your turn: pick a piece and you must move (you may stay put only when none of your pieces can move, by tapping the piece again). You cannot cross walls or stop on another piece.'],
+    ['● วงกลม: เฉียง 1 ช่อง (ต้องอ้อมมุมได้อย่างน้อยหนึ่งทางโดยไม่ติดกำแพง)', '● Circle: 1 cell diagonally (at least one way around the corner must be free of walls).'],
+    ['■ สี่เหลี่ยม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง', '■ Square: tap twice. The first tap moves 1 cell straight, the second forces a 1-cell turn.'],
+    ['3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน', '3. After moving you must place 1 wall on a side of the cell your piece stands on.'],
+    ['🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ',
+     '🔨 Each side may smash one wall per game, before moving on its own turn. Only a wall touching one of your pieces, with no piece on the other side, then move as usual.'],
+    ['4. จบเมื่อไม่มีพื้นที่ไหนมีหมากต่างสีอยู่ร่วมกัน นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด',
+     '4. The game ends when no region holds pieces of different colours. Count the cells each player controls; ties are broken by the largest single region.'],
+    ['วางหมาก', 'Place a piece'], ['สี่เหลี่ยม', 'square'], ['วงกลม', 'circle'],
+    /* Hit & Stay */
+    ['สำรับไพ่ (35 ใบ)', 'Deck (35 cards)'],
+    ['ไพ่ที่เห็นบนโต๊ะถูกขีดให้อัตโนมัติ แตะเพิ่มได้ถ้าจำไพ่ที่เห็นมาก่อนแล้ว (รีเซ็ตเองทุกรอบ)', 'Cards visible on the table are crossed out automatically. Tap more if you remember cards seen earlier (resets every round).'],
+    ['แตะไพ่ที่ออกมาแล้วเพื่อขีดทิ้ง ไว้คาดการณ์ไพ่ที่เหลือ (รีเซ็ตเองทุกรอบ)', 'Tap cards that have appeared to cross them out and estimate what is left (resets every round).'],
+    [' · ค่าเฉลี่ยไพ่ที่เหลือ ', ' · average of remaining cards '], ['ล้างที่ขีดทั้งหมด', 'Clear all marks'], ['เหลือ ', 'Left: '], [' ใบ', ' cards'],
+    ['คอมพิวเตอร์', 'Computer'], ['เริ่มแมตช์ใหม่', 'New match'],
+    ['จำนวนคอมพิวเตอร์ (1-4)', 'Computers (1-4)'], ['ชิปเริ่มต้นรอบ (1-10)', 'Ante per round (1-10)'], ['ชิปเริ่มต้น (5-200)', 'Starting chips (5-200)'],
+    ['ตัวเลขจำกัดต่ำสุด (4-20)', 'Minimum limit (4-20)'], ['ตัวเลขจำกัดสูงสุด (4-20)', 'Maximum limit (4-20)'],
+    ['เพิ่มชิปเริ่มต้นรอบทุก ๆ กี่รอบ (0 = ไม่เพิ่ม)', 'Raise the ante every N rounds (0 = never)'], ['แสดงแผงนับไพ่', 'Show card counter'],
+    ['ขีดไพ่ที่เห็นบนโต๊ะให้อัตโนมัติ', 'Auto-cross cards visible on the table'], ['เปลี่ยนค่าแล้วจะเริ่มแมตช์ใหม่ทันที', 'Changing a value starts a new match immediately'],
+    ['ค่าเริ่มต้นด้านล่างปรับได้ในตั้งค่า (ออนไลน์ตอนสร้างห้อง): 5 คน (คุณ + คอมพิวเตอร์ 4) สำรับ 35 ใบ: เลข 1–7 มี (8 − เลข) ใบ และไพ่ดำ −1 อีก 7 ใบ',
+     'Defaults below can be changed in Settings (online: when creating the room): 5 players (you + 4 computers). 35-card deck: each number 1–7 has (8 − number) copies, plus seven black −1 cards.'],
+    ['ทุกรอบทอยเต๋าได้ "ตัวเลขจำกัด" 8–13 ทุกคนวางชิปเริ่มต้นรอบละ 1 (เริ่มแมตช์คนละ 30 และเพิ่ม 1 ทุก 4 รอบ) แล้วแจกไพ่คนละ 3 ใบ แต่ละคนเลือกเปิด 1 ใบ อีก 2 ใบคว่ำ',
+     'Each round a die roll sets the "limit" (8–13). Everyone posts the ante (1 per round; 30 chips each at the start, +1 every 4 rounds), then gets 3 cards. Each player turns 1 card face up and keeps 2 face down.'],
+    ['ลำดับรอบ: เดิมพันรอบที่ 1 → Hit/Stay (ไพ่ที่จั่วเปิดหมด) → เดิมพันรอบที่ 2 → เปิดไพ่ เดิมพันแบบโป๊กเกอร์: Check/Call, Raise ไปที่จำนวนที่ต้องการ (หรือ All-in), Fold',
+     'Round order: betting round 1 → Hit/Stay (drawn cards are all face up) → betting round 2 → showdown. Betting works like poker: Check/Call, Raise to any amount (or All-in), Fold.'],
+    ['คุณเห็นแต้มรวมของตัวเองเท่านั้น คนอื่นเห็นแค่ไพ่ที่เปิด การเกินตัวเลขจำกัดไม่ได้ตกรอบทันที (ไม่มีใครรู้) จะบลัฟต่อหรือ Fold ก็ได้ ตอนเปิดไพ่แต้มที่เกินจะแพ้ คนที่ Fold ไม่ต้องเปิดไพ่ ผู้ชนะคือคนที่เหลืออยู่และแต้มสูงสุดโดยไม่เกิน ได้ชิปกลางโต๊ะ ถ้าแต้มเท่ากัน คนที่ถือไพ่จำนวนมากกว่าชนะ และถ้าจำนวนไพ่เท่ากันด้วยถึงจะแบ่งกัน (ถ้าไม่มีใครไม่เกิน ชิปสะสมไปรอบหน้า) ชิปหมดคือตกรอบ กติกาส่วนนี้ผมสร้างตามภาพ ไม่ใช่กติกาทางการ', 'You only see your own total; others see just the face-up cards. Going over the limit does not knock you out immediately (nobody knows), so you may keep bluffing or fold. At showdown anyone over the limit loses, and a player who folded does not have to show cards. The winner is the remaining player with the highest total without going over and takes the pot. If totals tie, the player holding more cards wins, and only if the card counts also tie is the pot split (if nobody is within the limit, the chips carry over to the next round). A player with no chips left is out. These rules were built from a reference image and are not an official rule set.'],
+    ['ตัวเลขจำกัด', 'Limit'], ['ชิปเดิมพัน', 'Bet chips'], ['ชิปเริ่มต้นรอบละ ', 'Ante per round '], [' · ชิปเริ่มต้นรอบละ ', ' · ante per round '], ['รอบที่ ', 'Round '],
+    ['ผู้เล่น (คุณ)', 'Player (you)'], ['คอม ', 'CPU '],
+    ['เลือกไพ่ที่จะเปิด', 'Choose a card to reveal'], ['เดิมพันรอบที่ 1', 'Betting round 1'], ['จั่วไพ่ Hit / Stay', 'Hit / Stay draw'], ['เดิมพันรอบที่ 2', 'Betting round 2'],
+    ['เปิดไพ่', 'Showdown'], ['จบเกม', 'Game over'], ['คนอื่นเห็น ', 'Others see '], ['  |  แต้มจริงของคุณ ', '  |  your real total '], [' (เกินเป้า)', ' (over the limit)'], ['เห็น ', 'Seen '],
+    ['แตะไพ่ 1 ใบของคุณเพื่อ "เปิด" ให้ทุกคนเห็น (อีก 2 ใบคว่ำ)', 'Tap one of your cards to reveal it to everyone (the other 2 stay face down)'],
+    ['รอผู้เล่นอื่นเลือกไพ่…', 'Waiting for other players to choose a card…'],
+    ['ตาคุณ: จั่ว (Hit) หรือหยุด (Stay)', 'Your turn: draw (Hit) or stop (Stay)'], [' · แต้มคุณเกินแล้ว (คนอื่นไม่รู้) จะบลัฟหรือหมอบก็ได้', ' · you are over the limit (others cannot tell); bluff or fold'],
+    ['Hit จั่วไพ่', 'Hit (draw)'], ['Stay หยุด', 'Stay'], [' ตัดสินใจเดิมพัน…', ' is deciding a bet…'], [' ตัดสินใจ…', ' is deciding…'],
+    ['ตาคุณ: ลงขันแล้ว ', 'Your turn: paid '], ['ต้องจ่ายเพิ่ม ', 'to call '], ['เช็คหรือเริ่มเดิมพันได้', 'you may check or start betting'],
+    ['Raise ไปที่ ', 'Raise to '], ['½ กองกลาง', '½ pot'], ['กองกลาง', 'Pot'],
+    ['ทุกคนเกินตัวเลขจำกัด ไม่มีผู้ชนะ ชิปสะสมไปรอบหน้า', 'Everyone went over the limit: no winner, the chips carry over to the next round.'],
+    [' ชนะด้วยแต้ม ', ' wins with '], [' (แต้มเท่ากัน แต่ไพ่มากกว่า)', ' (tied, but with more cards)'], [' ได้ ', ' gets '], [' ชิป', ' chips'], [' คนละ', ' each'],
+    [' (เศษ ', ' (remainder '], [' สะสมต่อ)', ' carries over)'], [' และ ', ' and '], [' — จบเกม ผู้ชนะ: ', ' - game over, winner: '],
+    ['รอบต่อไปเลย', 'Next round now'], ['กลับไปห้อง / เล่นใหม่', 'Back to the room / play again'], ['รอโฮสต์เริ่มใหม่…', 'Waiting for the host to restart…'],
+    ['รอบถัดไปใน ', 'Next round in '], [' วินาที', ' s'], ['รอบนี้', 'this round'],
+    ['แจกรอบถัดไป', 'Deal next round'], ['รอคนอื่น…', 'Waiting for others…'], ['ยืนยันแล้ว รอคนอื่น…', 'Confirmed, waiting for others…'], ['✓ เลือกแล้ว', '✓ Chosen'],
+    /* online panel */
+    ['2–5 คน · เดิมพันแบบโป๊กเกอร์', '2–5 players · poker-style betting'], ['2–4 คน · วางกำแพงล้อมพื้นที่', '2–4 players · wall off territory'],
+    ['2 คน · วางจุด ท้าทาย ลากเส้นเชื่อม', '2 players · place dots, challenge, draw links'], ['2–6 คน · จำไพ่ 16 ใบ เลือก 2 ใบ', '2–6 players · memorise 16 cards, pick 2'],
+    ['ชิปเริ่มต้นรอบ', 'Ante per round'], ['ชิปเริ่มต้น', 'Starting chips'], ['ตัวเลขจำกัดต่ำสุด', 'Minimum limit'], ['ตัวเลขจำกัดสูงสุด', 'Maximum limit'],
+    ['เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', 'Raise ante every N rounds (0=never)'], ['เวลาต่อตา (วินาที)', 'Time per turn (s)'], ['แผงนับไพ่', 'Card counter'], ['ขีดไพ่อัตโนมัติ', 'Auto-cross cards'],
+    ['ขนาดกระดาน', 'Board size'], ['คู่ตัวอักษร', 'Letter pairs'], ['เวลาวาง (วินาที)', 'Place time (s)'], ['เวลาพิสูจน์ (วินาที)', 'Verify time (s)'], ['ช่องขั้นต่ำต่อเส้น', 'Min cells per link'],
+    ['เวลาจำ (วินาที)', 'Memorise time (s)'], ['เวลาเลือก (วินาที)', 'Pick time (s)'], ['แต้มเป้าหมาย', 'Target score'],
+    ['เปิดจากไฟล์: กรอกที่อยู่เซิร์ฟเวอร์ด้านล่าง (เช่น wss://games.example.com) หรือเปิดผ่านเว็บของเซิร์ฟเวอร์', 'Opened from a file: enter the server address below (e.g. wss://games.example.com) or open the server\'s web page.'],
+    ['เชื่อมต่อไม่ได้', 'Cannot connect'], ['กำลังเชื่อมต่อ…', 'Connecting…'], ['การเชื่อมต่อหลุด กำลังต่อใหม่…', 'Connection lost, reconnecting…'],
+    ['ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์', 'Not connected to the server'], ['เกิดข้อผิดพลาด', 'An error occurred'],
+    ['คัดลอกแล้ว ✓', 'Copied ✓'], ['คัดลอกลิงก์นี้', 'Copy this link'], ['ชื่อของคุณ', 'Your name'], ['ชื่อที่แสดง', 'Display name'], ['สร้างห้องใหม่', 'Create a new room'], ['สร้างห้อง ', 'Create room: '],
+    ['หรือเข้าห้องของเพื่อน', 'Or join a friend\'s room'], ['รหัส 4 ตัว', '4-character code'], ['เข้าห้อง', 'Join room'], ['ใส่รหัสห้อง 4 ตัว', 'Enter the 4-character room code'],
+    ['wss://เซิร์ฟเวอร์ของคุณ', 'wss://your-server'], ['ที่อยู่เซิร์ฟเวอร์', 'Server address'], ['รหัสห้อง', 'Room code'], ['คัดลอกลิงก์เชิญ', 'Copy invite link'],
+    ['ผู้เล่น ', 'Players '], [' · คุณกำลังดูอยู่', ' · you are watching'], ['+ เพิ่มบอท', '+ Add bot'], ['เริ่มเกม', 'Start game'],
+    ['ต้องมีผู้เล่นอย่างน้อย ', 'At least '], [' คน ส่งรหัสหรือลิงก์ให้เพื่อน', ' players are needed. Send the code or link to a friend'], [' หรือเพิ่มบอท', ' or add a bot'],
+    ['รอโฮสต์กดเริ่มเกม…', 'Waiting for the host to start…'], ['ออกจากห้อง', 'Leave room'], ['ห้อง ', 'Room '],
+    ['อยู่ในห้องแล้ว', 'Already in a room'], ['ไม่รู้จักเกมนี้', 'Unknown game'], ['เซิร์ฟเวอร์เต็ม ลองใหม่ภายหลัง', 'Server full, try again later'], ['สร้างห้องไม่สำเร็จ', 'Could not create the room'],
+    ['ไม่พบห้องนี้', 'Room not found'], ['เปิดห้องนี้จากที่อื่นแล้ว', 'This room was opened somewhere else'], ['ยังไม่ได้เข้าห้อง', 'Not in a room'], ['โฮสต์ปิดห้องแล้ว', 'The host closed the room'],
+    ['โฮสต์หลุดการเชื่อมต่อ', 'The host disconnected'],
+    /* patch note chrome */
+    ['คุณ', 'you']
+  ];
+  /* patch notes (whole bullet text) */
+  var NOTES = {
+    'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙': 'Added a Settings menu (gear button on the menu and in games) where you choose the language and theme; choices are remembered in the browser.',
+    'ธีมสี 7 แบบ (Dark เดิม': 'Seven colour themes (the original Dark, Rose, Midnight, Berry, Sky, Earth, Sand) change the page, cards and game boards (Soul Link, Wall Game).',
+    'ภาษาอังกฤษครอบคลุมทุกหน้า': 'English now covers every page: the menu, Wall Game, Hit & Stay, the online panel and the patch notes.',
+    'แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว': 'Clock fix: offline games only count time while their own game is on screen. On the menu or another game the clock stops, so no time-out popup appears over other pages.',
+    'แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว': 'Hit & Stay fix: when the hand wraps to a second row, cards and text no longer overlap the controls.',
+    'แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)': 'Fix: offline game clocks stop while the home menu is shown (before, time ran out behind the menu and a "Computer wins" popup appeared over it).',
+    'Hit & Stay: เพิ่มแผงนับไพ่': 'Hit & Stay: added a card counter panel (tap to cross out cards seen), auto-cross and panel toggle options, and settings (computers, starting chips, limit range, ante, turn time).',
+    'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม': 'Start menu: choose online or offline play before entering a game.',
+    'Soul Link: บนจอกว้างแนวนอน กติกา ตั้งค่า และบันทึกอยู่ขวามือ ปรับจำนวนช่องขั้นต่ำต่อเส้นเชื่อมได้ และแผงตั้งค่าอ่านง่ายขึ้น': 'Soul Link: on wide landscape screens the rules, settings and log sit on the right; the minimum cells per link is adjustable and the settings panel is easier to read.',
+    'Poker Memory: รายการมือไพ่อยู่ซ้าย กติกาและตั้งค่าอยู่ขวา เพิ่มกติกาชนะด้วยแต้มเป้าหมาย (ปรับได้ 1-20) เล่นกับบอทได้แบบออฟไลน์ และมีหน้าต่างสรุปผลพร้อมไพ่ทุกรอบ': 'Poker Memory: hand list on the left, rules and settings on the right; target-score win rule (1-20); offline play against bots; a result popup with every hand each round.',
+    'เกมกำแพง: ใช้ธีมมืดเหมือนเกมอื่น กระดานใหญ่ขึ้น และกติกาอยู่ขวามือ': 'Wall Game: dark theme like the other games, a bigger board, and the rules on the right.',
+    'เปิดตัว 4 เกม: Hit & Stay, เกมกำแพง, Soul Link, Poker Memory เล่นออนไลน์ได้ทุกเกมด้วยรหัสห้อง': 'Launch of four games: Hit & Stay, Wall Game, Soul Link, Poker Memory. All can be played online with a room code.'
+  };
+  PH.sort(function (a, b) { return b[0].length - a[0].length; });
+  function tr(s) {
+    var t = s.trim(); if (!/[\u0E00-\u0E7F]/.test(t)) return s;
+    var lead = s.slice(0, s.indexOf(t)), trail = s.slice(s.indexOf(t) + t.length);
+    var nk = NOTES[t] ? t : Object.keys(NOTES).filter(function (k) { return t.indexOf(k.slice(0, 26)) === 0; })[0];
+    if (nk) return lead + NOTES[nk] + trail;
+    if (EXACT[t]) return lead + EXACT[t] + trail;
+    var r = s, i;
+    for (i = 0; i < RX.length; i++) r = r.replace(RX[i][0], RX[i][1]);
+    for (i = 0; i < PH.length; i++) if (r.indexOf(PH[i][0]) >= 0) r = r.split(PH[i][0]).join(PH[i][1]);
+    return r;
+  }
+  /* additional notes for the home-menu patch list use items from NOTES with partial text: translate bullets of V1.1.0 by prefix */
+  function isEn() { return document.documentElement.lang === 'en'; }
+  var ATTRS = ['placeholder', 'title', 'aria-label'], busy = false;
+  function doText(n) {
+    var v = n.nodeValue;
+    if (!/[\u0E00-\u0E7F]/.test(v)) return;
+    if (!isEn()) return;
+    var o = tr(v); if (o !== v) { n.__th = v; n.__en = o; busy = true; n.nodeValue = o; busy = false; }
+  }
+  function doEl(el) {
+    if (el.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a);
+      if (v && /[\u0E00-\u0E7F]/.test(v) && isEn()) {
+        var o = tr(v); if (o !== v) { (el.__tha = el.__tha || {})[a] = v; busy = true; el.setAttribute(a, o); busy = false; }
+      }
+    }
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+    doEl(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) { if (!(n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))) doText(n); } else doEl(n); }
+  }
+  function restore() {
+    var w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), n;
+    busy = true;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) { if (n.__th != null && n.nodeValue === n.__en) n.nodeValue = n.__th; n.__th = null; }
+      else if (n.__tha) { for (var a in n.__tha) n.setAttribute(a, n.__tha[a]); n.__tha = null; }
+    }
+    busy = false;
+  }
+  var mo = new MutationObserver(function (list) {
+    if (busy) return;
+    if (!isEn()) return;
+    list.forEach(function (m) {
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doEl(m.target);
+      else m.addedNodes.forEach(walk);
+    });
+  });
+  mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  var lastLang = document.documentElement.lang;
+  new MutationObserver(function () {
+    if (document.documentElement.lang === lastLang) return;
+    lastLang = document.documentElement.lang;
+    if (isEn()) walk(document.documentElement); else restore();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  var oc = window.confirm; window.confirm = function (m) { return oc.call(window, isEn() ? tr(String(m)) : m); };
+  if (isEn()) walk(document.documentElement);
+  window.DG_EN = { tr: tr, walk: function () { walk(document.documentElement); } };
 })();
 </script>
 </body>
