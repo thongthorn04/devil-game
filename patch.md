@@ -53,7 +53,7 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 
 ## 8. Version and patch note
 
-- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.1.0; the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
+- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.1.2 (V1.1.0 plus two fixes: offline game clocks are paused while the home menu is shown, and the Hit & Stay table reserves space when a hand grows to a second row of cards); the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
 
 ## Files changed
 
