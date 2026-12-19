@@ -183,6 +183,10 @@ async function testHitOpts() {
   ok(g.limit === 10 && g.ante === 2, 'hit opts: fixed limit and ante applied');
   ok(g.seats[0].chips === 48 && g.seats[1].chips === 48, 'hit opts: starting chips applied (50 minus ante 2)');
   [a, b].forEach(c => c.ws.close());
+  const [c1, c2] = await room(2, 'hit', { counter: 0, auto: 1, turn: 20 });
+  c1.send({ t: 'start' }); await sleep(120);
+  ok(c1.last.g.cfg.counter === false && c1.last.g.cfg.auto === true && c1.last.g.total === 20000, 'hit opts: counter off, auto-mark on, 20s turn exposed in view');
+  [c1, c2].forEach(c => c.ws.close());
 }
 
 (async () => {

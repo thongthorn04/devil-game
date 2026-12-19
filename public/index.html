@@ -273,6 +273,15 @@ details p{color:var(--mute);margin:8px 0 0}
   .hs-layout>.hsrules{order:0;grid-column:3;grid-row:1;margin-top:0;position:sticky;top:12px}
 }
 #viewHit .hsset{margin-bottom:10px;font-size:.9rem}
+#viewHit .hsset .set label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+#viewHit .hsset .set label.chk input{width:auto}
+.hs-deck button.dk.auto{cursor:default}
+.hs-layout.nodeck .hs-deck{display:none}
+@media (min-width:1000px) and (orientation:landscape){
+  .hs-layout.nodeck{grid-template-columns:minmax(0,1fr) 300px}
+  .hs-layout.nodeck .hs-center{grid-column:1}
+  .hs-layout.nodeck>.hsrules{grid-column:2}
+}
 #viewHit .hsset p{color:var(--mute);margin:8px 0 0}
 #viewHit .hsrules{margin-top:10px;color:var(--mute);font-size:.9rem;line-height:1.6}
 @media(max-width:560px){#viewHit .tablewrap{aspect-ratio:.72/1;max-height:none}#viewHit .center{width:46%;top:47%}#viewHit .center>.mute{display:none}#viewHit .pc{width:24px;font-size:.8rem}#viewHit .me .pc{width:34px;font-size:1rem}#viewHit .seat{width:36%}#viewHit .plate .n{max-width:80px}#viewHit .info{min-width:60px;padding:3px 8px}#viewHit .rail{inset:6% 2% 6% 2%}#viewHit .felt{inset:9% 5% 9% 5%}}
@@ -461,6 +470,8 @@ details p{color:var(--mute);margin:8px 0 0}
         <label><span>ตัวเลขจำกัดสูงสุด (4-20)</span><input id="hsLmax" type="number" min="4" max="20" value="13"></label>
         <label><span>ชิปเริ่มต้นรอบ (1-10)</span><input id="hsAnte" type="number" min="1" max="10" value="1"></label>
         <label><span>เพิ่มชิปเริ่มต้นรอบทุก ๆ กี่รอบ (0 = ไม่เพิ่ม)</span><input id="hsAnteN" type="number" min="0" max="20" value="4"></label>
+        <label class="chk"><input id="hsCounter" type="checkbox" checked><span>แสดงแผงนับไพ่</span></label>
+        <label class="chk"><input id="hsAuto" type="checkbox"><span>ขีดไพ่ที่เห็นบนโต๊ะให้อัตโนมัติ</span></label>
       </div>
       <p>เปลี่ยนค่าแล้วจะเริ่มแมตช์ใหม่ทันที</p>
     </details>
@@ -2277,20 +2288,34 @@ return { createGame };
   var DKV = [1, 2, 3, 4, 5, 6, 7, -1], DKN = function (v) { return v < 0 ? 7 : 8 - v; };
   var gone = {}, trackRound = -1;
   function trackReset() { gone = {}; trackRound = -1; trackDraw(); }
+  function trackCfg() {
+    if (ONLINE) return S && S.g && S.g.cfg ? S.g.cfg : { counter: true, auto: false };
+    return { counter: document.getElementById('hsCounter').checked, auto: document.getElementById('hsAuto').checked };
+  }
+  function seenCounts() {
+    var c = {};
+    if (S && S.g) S.g.seats.forEach(function (s) { s.cards.forEach(function (k) { if (k.v != null) c[k.v] = (c[k.v] || 0) + 1; }); });
+    return c;
+  }
   function trackDraw() {
     var box = document.getElementById('hsDeck'); if (!box) return;
+    var cfg = trackCfg(), seen = cfg.auto ? seenCounts() : {};
+    document.querySelector('.hs-layout').classList.toggle('nodeck', !cfg.counter);
     box.textContent = '';
     box.appendChild(h('h3', null, 'สำรับไพ่ (35 ใบ)'));
-    box.appendChild(h('p', 'hint', 'แตะไพ่ที่ออกมาแล้วเพื่อขีดทิ้ง ไว้คาดการณ์ไพ่ที่เหลือ (รีเซ็ตเองทุกรอบ)'));
+    box.appendChild(h('p', 'hint', cfg.auto ? 'ไพ่ที่เห็นบนโต๊ะถูกขีดให้อัตโนมัติ แตะเพิ่มได้ถ้าจำไพ่ที่เห็นมาก่อนแล้ว (รีเซ็ตเองทุกรอบ)' : 'แตะไพ่ที่ออกมาแล้วเพื่อขีดทิ้ง ไว้คาดการณ์ไพ่ที่เหลือ (รีเซ็ตเองทุกรอบ)'));
     var left = 0, sum = 0;
     DKV.forEach(function (v) {
       var row = h('div', 'dkrow'), sl = h('div', 'dks');
+      var man = 0; for (var q = 0; q < DKN(v); q++) if (gone[v + '_' + q]) man++;
+      var extra = Math.max(0, Math.min(DKN(v), (seen[v] || 0)) - man);
       row.appendChild(h('span', 'dkv', String(v)));
       for (var k = 0; k < DKN(v); k++) {
         (function (key) {
-          var g = !!gone[key], b = h('button', 'dk' + (v < 0 ? ' neg' : '') + (g ? ' gone' : ''), String(v));
+          var au = !gone[key] && extra > 0; if (au) extra--;
+          var g = !!gone[key] || au, b = h('button', 'dk' + (v < 0 ? ' neg' : '') + (g ? ' gone' : '') + (au ? ' auto' : ''), String(v));
           b.type = 'button'; b.setAttribute('aria-pressed', g ? 'true' : 'false');
-          b.onclick = function () { if (gone[key]) delete gone[key]; else gone[key] = 1; trackDraw(); };
+          b.onclick = function () { if (au) return; if (gone[key]) delete gone[key]; else gone[key] = 1; trackDraw(); };
           sl.appendChild(b);
           if (!g) { left++; sum += v; }
         })(v + '_' + k);
@@ -2304,7 +2329,8 @@ return { createGame };
     box.appendChild(btn('ล้างที่ขีดทั้งหมด', null, trackReset));
   }
   function render() {
-    if (S && S.g && S.g.round !== trackRound) { trackRound = S.g.round; gone = {}; trackDraw(); }
+    if (S && S.g && S.g.round !== trackRound) { trackRound = S.g.round; gone = {}; }
+    trackDraw();
     mount.textContent = ''; if (!S) return; mount.appendChild(table()); mount.appendChild(controls());
   }
   trackDraw();
@@ -2330,7 +2356,7 @@ return { createGame };
   }
   document.getElementById('hsLv').onchange = function () { LVL = +this.value === 1 ? 1 : 0; newMatch(); };
   document.getElementById('hsNew').onclick = newMatch;
-  ['hsBots', 'hsChips', 'hsLmin', 'hsLmax', 'hsAnte', 'hsAnteN'].forEach(function (id) { document.getElementById(id).onchange = newMatch; });
+  ['hsBots', 'hsChips', 'hsLmin', 'hsLmax', 'hsAnte', 'hsAnteN', 'hsCounter', 'hsAuto'].forEach(function (id) { document.getElementById(id).onchange = newMatch; });
   setInterval(function () {
     if (!ONLINE || !S) return; var now = Date.now();
     if (timers.bar && S.dl) timers.bar.style.width = Math.min(100, Math.max(0, S.dl - now) / (S.g.total || 30000) * 100) + '%';
@@ -2358,7 +2384,7 @@ return { createGame };
     poker: { title: 'Poker Memory', tab: 'tabPoker', desc: '2–6 คน · จำไพ่ 16 ใบ เลือก 2 ใบ' },
   };
   var OPTS = {
-    hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'chips', label: 'ชิปเริ่มต้น', num: [5, 200] }, { k: 'limitMin', label: 'ตัวเลขจำกัดต่ำสุด', num: [4, 20] }, { k: 'limitMax', label: 'ตัวเลขจำกัดสูงสุด', num: [4, 20] }, { k: 'ante', label: 'ชิปเริ่มต้นรอบ', num: [1, 10] }, { k: 'anteEvery', label: 'เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', num: [0, 20] }],
+    hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'chips', label: 'ชิปเริ่มต้น', num: [5, 200] }, { k: 'limitMin', label: 'ตัวเลขจำกัดต่ำสุด', num: [4, 20] }, { k: 'limitMax', label: 'ตัวเลขจำกัดสูงสุด', num: [4, 20] }, { k: 'ante', label: 'ชิปเริ่มต้นรอบ', num: [1, 10] }, { k: 'anteEvery', label: 'เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', num: [0, 20] }, { k: 'turn', label: 'เวลาต่อตา (วินาที)', num: [10, 120] }, { k: 'counter', label: 'แผงนับไพ่', sel: [[1, 'เปิด'], [0, 'ปิด']] }, { k: 'auto', label: 'ขีดไพ่อัตโนมัติ', sel: [[0, 'ปิด'], [1, 'เปิด']] }],
     wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }],
     link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }, { k: 'minPath', label: 'ช่องขั้นต่ำต่อเส้น', num: [2, 30] }],
     poker: [{ k: 'secs', label: 'เวลาจำ (วินาที)', num: [5, 120] }, { k: 'pick', label: 'เวลาเลือก (วินาที)', num: [10, 120] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'target', label: 'แต้มเป้าหมาย', num: [1, 20] }],

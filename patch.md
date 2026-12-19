@@ -49,11 +49,12 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 - On wide landscape screens the rules are in a panel on the right. Narrow screens stay stacked (table, deck, rules).
 
 - Settings (offline panel, and online room options validated by the server): number of computers (1-4, offline only), starting chips (5-200, default 30), minimum and maximum limit number (4-20, default 8 and 13), starting ante (1-10, default 1) and how often the ante increases (every N rounds, 0 = never, default 4). Defaults match the previous fixed values. Changing an offline setting starts a new match.
+- Also: show or hide the card counter panel, and auto-cross the cards visible on the table (your own cards and everyone's open cards). Online these are room options, so all players share the same rule, plus a per-turn time limit option (10-120 s, default 30). Auto-crossed cards count once even if you also tap the same value by hand.
 
 ## Files changed
 
 - `adapters/link.js`: new room option `minPath` (min 2, max 30, default 6). The game engine already supported it.
-- `games/hit.js`, `adapters/hit.js`: new options `chips`, `limitMin`, `limitMax`, `ante`, `anteEvery` (the engine is also embedded in `public/index.html` for offline play, so both copies were changed).
+- `games/hit.js`, `adapters/hit.js`: new options `chips`, `limitMin`, `limitMax`, `ante`, `anteEvery`, `turn`, `counter`, `auto` (the engine is also embedded in `public/index.html` for offline play, so both copies were changed).
 - `games/poker.js`, `adapters/poker.js`: `target` option, `matchOver` and `matchWinners` in the view, no auto-deal after the match is over.
 - `test/e2e.test.js`: new target-score tests.
 - `public/index.html`: menu styles, menu markup (`#homeMenu`), the Menu button (`#homeBtn`), a small script at the end of the file, and the two-column layout (`.sl-main` / `.sl-side` wrappers plus a media query). 

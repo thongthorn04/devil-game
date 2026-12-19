@@ -6,7 +6,8 @@ const OFFLINE_MS = +process.env.OFFLINE_MS || 3000; // คนที่หลุ�
 const BOT_MS = +process.env.BOT_MS || 900;
 const NEXT_MS = +process.env.NEXT_MS || 8000;       // เปิดไพ่ค้างไว้ก่อนเริ่มรอบถัดไป
 
-const meta = { id: 'hit', title: 'Hit & Stay', min: 2, max: 5, bots: true, opts: { level: { enum: [0, 1], def: 0 }, chips: { min: 5, max: 200, def: 30 }, limitMin: { min: 4, max: 20, def: 8 }, limitMax: { min: 4, max: 20, def: 13 }, ante: { min: 1, max: 10, def: 1 }, anteEvery: { min: 0, max: 20, def: 4 } } };
+const meta = { id: 'hit', title: 'Hit & Stay', min: 2, max: 5, bots: true, opts: { level: { enum: [0, 1], def: 0 }, turn: { min: 10, max: 120, def: 30 }, counter: { enum: [0, 1], def: 1 }, auto: { enum: [0, 1], def: 0 }, chips: { min: 5, max: 200, def: 30 }, limitMin: { min: 4, max: 20, def: 8 }, limitMax: { min: 4, max: 20, def: 13 }, ante: { min: 1, max: 10, def: 1 }, anteEvery: { min: 0, max: 20, def: 4 } } };
+const turnMs = room => (room.opts.turn && room.opts.turn !== 30 ? room.opts.turn * 1000 : TURN_MS);   // 30 = ค่าเริ่มต้น (ใช้ TURN_MS จาก env)
 const humansOnline = room => room.seats.some(s => !s.bot && s.ws);
 
 function start(room) {
@@ -15,7 +16,7 @@ function start(room) {
 }
 function view(room, you, now) {
   const g = room.game.view(you);
-  g.total = TURN_MS;
+  g.total = turnMs(room); g.cfg = { counter: room.opts.counter !== 0, auto: room.opts.auto === 1 };
   g.left = room.dl ? Math.max(0, room.dl - now) : 0;
   g.nextLeft = room.nextAt ? Math.max(0, room.nextAt - now) : 0;
   return g;
@@ -55,9 +56,9 @@ function tick(room, now) {
   }
   const humans = w.filter(i => !room.seats[i].bot);
   if (!humans.length) return { wake: null };
-  const lim = i => room.turnStart + (room.seats[i].ws ? TURN_MS : OFFLINE_MS);
+  const lim = i => room.turnStart + (room.seats[i].ws ? turnMs(room) : OFFLINE_MS);
   const at = Math.min(...humans.map(lim));
-  room.dl = room.seats[humans[0]].ws ? room.turnStart + TURN_MS : 0;
+  room.dl = room.seats[humans[0]].ws ? room.turnStart + turnMs(room) : 0;
   if (now >= at - 50) {
     for (const i of G.waiting()) { const s = room.seats[i]; if (!s.bot && now >= lim(i) - 50) G.timeoutMove(i); }
     return { changed: true };
