@@ -2355,7 +2355,17 @@ return { createGame };
     if (S && S.g && S.g.round !== trackRound) { trackRound = S.g.round; gone = {}; }
     trackDraw();
     mount.textContent = ''; if (!S) return; mount.appendChild(table()); mount.appendChild(controls());
+    fitTable();
   }
+  /* ไพ่ของเราอยู่ในตำแหน่ง absolute: ถ้าล้นขอบโต๊ะ (ไพ่เยอะจนขึ้นแถวใหม่) ให้เว้นที่ใต้โต๊ะไม่ให้ทับกล่องปุ่ม */
+  function fitTable() {
+    var w = mount.querySelector('.tablewrap'), me = w && w.querySelector('.seat.me'); if (!w) return;
+    w.style.marginBottom = '0px';
+    if (!me) return;
+    var ob = me.getBoundingClientRect().bottom - w.getBoundingClientRect().bottom;
+    w.style.marginBottom = (ob > 0 ? Math.ceil(ob) + 10 : 0) + 'px';
+  }
+  window.addEventListener('resize', fitTable);
   trackDraw();
   function refresh() {
     S = { you: 0, g: LG.view(0), dl: 0, nextAt: 0, code: '' }; render();
@@ -2633,8 +2643,9 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.1.1';
+  var APP_VERSION = '1.1.2';
   var NOTES = [
+    { v: '1.1.2', d: '2026-12-19', items: ['แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว'] },
     { v: '1.1.1', d: '2026-12-19', items: ['แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)'] },
     { v: '1.1.0', d: '2026-12-19', items: [
       'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม',
