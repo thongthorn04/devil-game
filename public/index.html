@@ -672,6 +672,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 <div class="overlay" id="overlay"><div class="ovcard">
   <h2 id="ovTitle"></h2><p id="ovText"></p>
   <button class="primary" id="ovBtn" type="button" data-i18n="again"></button>
+  <button id="ovView" type="button" data-i18n="viewBoard"></button>
 </div></div>
 
 <script>
@@ -960,7 +961,7 @@ var LANG="en";
 try{var sv=localStorage.getItem("sl-lang");if(sv==="th"||sv==="en")LANG=sv;else if(/^th/i.test(navigator.language||""))LANG="th";}catch(x){}
 var T={
 en:{
- newGame:"New game",challenge:"Challenge",clear:"Clear paths",giveup:"Give up",again:"Play again",
+ newGame:"New game",challenge:"Challenge",clear:"Clear paths",giveup:"Give up",again:"Play again",viewBoard:"View board",
  rulesT:"Rules",setT:"Settings",logT:"Log",
  r1:function(){return "The board is "+cfg.size+" × "+cfg.size+". Letters "+LETTERS[0]+" to "+LETTERS[LETTERS.length-1]+" each appear as two points, "+TOTAL+" in all.";},
  r2:function(){return "Player 1 places the first A. From then on each turn is: place the matching point of the letter just played, then place the next new letter. The last turn only places the second "+LETTERS[LETTERS.length-1]+".";},
@@ -1025,7 +1026,7 @@ en:{
  boardLabel:"Soul Link board"
 },
 th:{
- newGame:"เริ่มเกมใหม่",challenge:"ท้าทาย",clear:"ล้างเส้นทั้งหมด",giveup:"ยอมแพ้",again:"เล่นอีกครั้ง",
+ newGame:"เริ่มเกมใหม่",challenge:"ท้าทาย",clear:"ล้างเส้นทั้งหมด",giveup:"ยอมแพ้",viewBoard:"ดูกระดาน",again:"เล่นอีกครั้ง",
  rulesT:"กติกา",setT:"ตั้งค่า",logT:"บันทึกเหตุการณ์",
  r1:function(){return "กระดานขนาด "+cfg.size+" × "+cfg.size+" ตัวอักษร "+LETTERS[0]+" ถึง "+LETTERS[LETTERS.length-1]+" มีตัวอักษรละ 2 จุด รวมทั้งหมด "+TOTAL+" จุด";},
  r2:function(){return "ผู้เล่นคนที่ 1 วาง A ตัวแรก จากนั้นแต่ละเทิร์นให้วางจุดคู่ของตัวอักษรที่เพิ่งวางไป แล้ววางตัวอักษรใหม่ถัดไป เทิร์นสุดท้ายวางแค่ "+LETTERS[LETTERS.length-1]+" ตัวที่สอง";},
@@ -1564,6 +1565,7 @@ $("langBtn").addEventListener("click",function(){
   applyLang();
 });
 $("newBtn").addEventListener("click",function(){applySettings();newGame();});
+$("ovView").addEventListener("click",function(){$("overlay").classList.remove("show");});
 $("ovBtn").addEventListener("click",function(){if(ON){if(ON.host)NET.send({t:"again"});$("overlay").classList.remove("show");return;}applySettings();newGame();});
 
 
