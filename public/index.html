@@ -218,6 +218,15 @@ details p{color:var(--mute);margin:8px 0 0}
 #viewHit .avatar{width:34px;height:34px;transform:rotate(45deg);background:linear-gradient(135deg,#ffd6c4,#f0a58b);border-radius:5px;border:2px solid #fff6;margin-bottom:4px}
 #viewHit .seat.turn .avatar{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
 #viewHit .seat.me .avatar{background:linear-gradient(135deg,#9ff1e6,#3cc2b0)}
+
+@keyframes seatBlink{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 8px var(--gold);filter:none}50%{box-shadow:0 0 0 5px var(--gold),0 0 28px 6px var(--gold);filter:brightness(1.25)}}
+@keyframes infoBlink{0%,100%{opacity:1}50%{opacity:.55}}
+#viewHit .seat.turn .avatar{animation:seatBlink 1s ease-in-out infinite}
+#viewHit .seat.turn .plate{animation:infoBlink 1s ease-in-out infinite;outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.pl.on{animation:plBlink 1s ease-in-out infinite}
+@keyframes plBlink{0%,100%{filter:none}50%{filter:brightness(1.35)}}
+.myturn #wMsg{animation:infoBlink 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#viewHit .seat.turn .avatar,#viewHit .seat.turn .plate,.pl.on,.myturn #wMsg{animation:none}}
 #viewHit .plate{background:#0b0d1cdd;border:1px solid #fff3;border-radius:10px;padding:2px 10px;text-align:center;min-width:80px}
 #viewHit .plate .n{font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
 #viewHit .plate .c{color:var(--gold);font-weight:700;font-size:.85rem}
