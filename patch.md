@@ -43,6 +43,11 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 - The board, controls and text now use the same dark theme as the other games (the white paper look is gone). Player colors are slightly brighter for contrast.
 - On wide landscape screens the rules are shown in a panel on the right of the board. Narrow screens stay stacked.
 
+## 7. Hit & Stay: card counter and layout
+
+- New left panel with the full 35-card deck (1-7 and the black -1 cards). Tap a card to cross it out when it has appeared; tap again to undo. It shows the cards remaining and their average, and resets every round. Marks are local to your browser and work online and offline.
+- On wide landscape screens the rules are in a panel on the right. Narrow screens stay stacked (table, deck, rules).
+
 ## Files changed
 
 - `adapters/link.js`: new room option `minPath` (min 2, max 30, default 6). The game engine already supported it.

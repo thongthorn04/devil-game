@@ -251,6 +251,27 @@ details p{color:var(--mute);margin:8px 0 0}
 #viewHit button{padding:10px 14px}
 #viewHit .tablewrap{max-width:900px}
 
+.hs-layout{display:flex;flex-direction:column;gap:14px}
+.hs-center{min-width:0;order:1}.hs-deck{order:2}.hs-layout>.hsrules{order:3}
+.hs-deck h3{margin:0 0 4px;font-size:.95rem}
+.hs-deck .hint{margin:0 0 8px;color:var(--mute);font-size:.8rem;line-height:1.4}
+.hs-deck .dkrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hs-deck .dkv{width:22px;text-align:right;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.hs-deck .dks{display:flex;gap:4px;flex-wrap:wrap}
+.hs-deck .dks{gap:3px;flex-wrap:nowrap}
+#viewHit .hs-deck button.dk{width:26px;height:36px;padding:0;flex:none;font-size:.85rem;border-radius:6px;background:#f4f1ff;color:#1b1e3b;border:2px solid transparent;font-family:var(--display);font-weight:800;position:relative}
+.hs-deck button.dk.neg{background:#0b0b0f;color:#fff;border-color:#3a3f7a}
+.hs-deck button.dk.gone{opacity:.22;filter:grayscale(1)}
+.hs-deck button.dk.gone::after{content:"";position:absolute;left:3px;right:3px;top:50%;border-top:3px solid var(--bad);transform:rotate(-35deg)}
+.hs-deck .dksum{margin:8px 0;color:var(--mute);font-size:.85rem;line-height:1.5}
+.hs-deck .dksum b{color:var(--text)}
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap:has(#viewHit:not([hidden])){max-width:1440px}
+  .hs-layout{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;align-items:start}
+  .hs-center{order:0;grid-column:2;grid-row:1}
+  .hs-deck{order:0;grid-column:1;grid-row:1;position:sticky;top:12px}
+  .hs-layout>.hsrules{order:0;grid-column:3;grid-row:1;margin-top:0;position:sticky;top:12px}
+}
 #viewHit .hsrules{margin-top:10px;color:var(--mute);font-size:.9rem;line-height:1.6}
 @media(max-width:560px){#viewHit .tablewrap{aspect-ratio:.72/1;max-height:none}#viewHit .center{width:46%;top:47%}#viewHit .center>.mute{display:none}#viewHit .pc{width:24px;font-size:.8rem}#viewHit .me .pc{width:34px;font-size:1rem}#viewHit .seat{width:36%}#viewHit .plate .n{max-width:80px}#viewHit .info{min-width:60px;padding:3px 8px}#viewHit .rail{inset:6% 2% 6% 2%}#viewHit .felt{inset:9% 5% 9% 5%}}
 #viewHit .cards{flex-wrap:wrap;max-width:100%}#viewHit .seat.me{width:62%}
@@ -425,14 +446,19 @@ details p{color:var(--mute);margin:8px 0 0}
   </div>
 
   <div class="view" id="viewHit" hidden>
+    <div class="hs-layout">
+    <aside class="hs-deck boardbox" id="hsDeck"></aside>
+    <div class="hs-center">
     <div class="hsbar"><span>คอมพิวเตอร์ <select id="hsLv"><option value="0">ง่าย</option><option value="1">ยาก</option></select></span><button type="button" id="hsNew">เริ่มแมตช์ใหม่</button></div>
     <div id="hsMount"></div>
-    <details class="hsrules"><summary>กติกา</summary>
+    </div>
+    <details class="hsrules" open><summary>กติกา</summary>
       <p>5 คน (คุณ + คอมพิวเตอร์ 4) สำรับ 35 ใบ: เลข 1–7 มี (8 − เลข) ใบ และไพ่ดำ −1 อีก 7 ใบ</p>
       <p>ทุกรอบทอยเต๋าได้ "ตัวเลขจำกัด" 8–13 ทุกคนวางชิปเริ่มต้นรอบละ 1 (เริ่มแมตช์คนละ 30 และเพิ่ม 1 ทุก 4 รอบ) แล้วแจกไพ่คนละ 3 ใบ แต่ละคนเลือกเปิด 1 ใบ อีก 2 ใบคว่ำ</p>
       <p>ลำดับรอบ: เดิมพันรอบที่ 1 → Hit/Stay (ไพ่ที่จั่วเปิดหมด) → เดิมพันรอบที่ 2 → เปิดไพ่ เดิมพันแบบโป๊กเกอร์: Check/Call, Raise ไปที่จำนวนที่ต้องการ (หรือ All-in), Fold</p>
       <p>คุณเห็นแต้มรวมของตัวเองเท่านั้น คนอื่นเห็นแค่ไพ่ที่เปิด การเกินตัวเลขจำกัดไม่ได้ตกรอบทันที (ไม่มีใครรู้) จะบลัฟต่อหรือ Fold ก็ได้ ตอนเปิดไพ่แต้มที่เกินจะแพ้ คนที่ Fold ไม่ต้องเปิดไพ่ ผู้ชนะคือคนที่เหลืออยู่และแต้มสูงสุดโดยไม่เกิน ได้ชิปกลางโต๊ะ ถ้าแต้มเท่ากัน คนที่ถือไพ่จำนวนมากกว่าชนะ และถ้าจำนวนไพ่เท่ากันด้วยถึงจะแบ่งกัน (ถ้าไม่มีใครไม่เกิน ชิปสะสมไปรอบหน้า) ชิปหมดคือตกรอบ กติกาส่วนนี้ผมสร้างตามภาพ ไม่ใช่กติกาทางการ</p>
     </details>
+    </div>
   </div>
 
   <div class="view" id="viewWall" hidden><div class="wallbox">
@@ -2229,7 +2255,41 @@ return { createGame };
     box.appendChild(h('div', 'row sp', null, [h('span', 'err', err), ONLINE ? null : btn('เริ่มแมตช์ใหม่', 'danger', () => send({ t: 'again' }))]));
     return box;
   }
-  function render() { mount.textContent = ''; if (!S) return; mount.appendChild(table()); mount.appendChild(controls()); }
+  /* ---- ตัวนับไพ่: แตะไพ่ในสำรับเพื่อขีดว่าออกแล้ว (จำไว้เฉพาะเครื่องนี้ รีเซ็ตทุกรอบ) ---- */
+  var DKV = [1, 2, 3, 4, 5, 6, 7, -1], DKN = function (v) { return v < 0 ? 7 : 8 - v; };
+  var gone = {}, trackRound = -1;
+  function trackReset() { gone = {}; trackRound = -1; trackDraw(); }
+  function trackDraw() {
+    var box = document.getElementById('hsDeck'); if (!box) return;
+    box.textContent = '';
+    box.appendChild(h('h3', null, 'สำรับไพ่ (35 ใบ)'));
+    box.appendChild(h('p', 'hint', 'แตะไพ่ที่ออกมาแล้วเพื่อขีดทิ้ง ไว้คาดการณ์ไพ่ที่เหลือ (รีเซ็ตเองทุกรอบ)'));
+    var left = 0, sum = 0;
+    DKV.forEach(function (v) {
+      var row = h('div', 'dkrow'), sl = h('div', 'dks');
+      row.appendChild(h('span', 'dkv', String(v)));
+      for (var k = 0; k < DKN(v); k++) {
+        (function (key) {
+          var g = !!gone[key], b = h('button', 'dk' + (v < 0 ? ' neg' : '') + (g ? ' gone' : ''), String(v));
+          b.type = 'button'; b.setAttribute('aria-pressed', g ? 'true' : 'false');
+          b.onclick = function () { if (gone[key]) delete gone[key]; else gone[key] = 1; trackDraw(); };
+          sl.appendChild(b);
+          if (!g) { left++; sum += v; }
+        })(v + '_' + k);
+      }
+      row.appendChild(sl); box.appendChild(row);
+    });
+    var sm = h('div', 'dksum');
+    sm.appendChild(document.createTextNode('เหลือ ')); sm.appendChild(h('b', null, left + ' ใบ'));
+    sm.appendChild(document.createTextNode(' · ค่าเฉลี่ยไพ่ที่เหลือ ')); sm.appendChild(h('b', null, left ? (sum / left).toFixed(2) : '-'));
+    box.appendChild(sm);
+    box.appendChild(btn('ล้างที่ขีดทั้งหมด', null, trackReset));
+  }
+  function render() {
+    if (S && S.g && S.g.round !== trackRound) { trackRound = S.g.round; gone = {}; trackDraw(); }
+    mount.textContent = ''; if (!S) return; mount.appendChild(table()); mount.appendChild(controls());
+  }
+  trackDraw();
   function refresh() {
     S = { you: 0, g: LG.view(0), dl: 0, nextAt: 0, code: '' }; render();
     clearTimeout(tm);
@@ -2237,7 +2297,7 @@ return { createGame };
     var w = LG.waiting().filter(function (i) { return i !== 0; });
     if (w.length) tm = setTimeout(function () { LG.auto(w[0]); refresh(); }, 800);
   }
-  function newMatch() { LG = HSGame.createGame(['ผู้เล่น', 'คอม 1', 'คอม 2', 'คอม 3', 'คอม 4'], [0, 1, 1, 1, 1], { level: LVL }); refresh(); }
+  function newMatch() { trackRound = -1; LG = HSGame.createGame(['ผู้เล่น', 'คอม 1', 'คอม 2', 'คอม 3', 'คอม 4'], [0, 1, 1, 1, 1], { level: LVL }); refresh(); }
   function send(m) {
     if (ONLINE) { NET.send(m); return; }
     if (!LG || m.t === 'leave') return;
