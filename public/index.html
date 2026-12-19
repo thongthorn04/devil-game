@@ -2689,15 +2689,15 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.4.2';
+  var APP_VERSION = '1.2.0';
   var NOTES = [
-    { v: '1.4.2', d: '2026-12-19', items: ['แก้ภาษา: เมื่อเลือกภาษาอังกฤษ หน้าเมนู เกมกำแพง Hit & Stay แผงออนไลน์ และ Patch note แสดงเป็นอังกฤษทั้งหมด (เดิมยังเป็นไทย)'] },
-    { v: '1.4.1', d: '2026-12-19', items: ['แก้บั๊กธีม: พื้นหลังด้านล่างของหน้าเว็บมีแถบสีเข้มโผล่ขึ้นมาในธีมสว่าง ตอนนี้สีพื้นหลังตามธีมทั้งหน้า'] },
-    { v: '1.4.0', d: '2026-12-19', items: ['เปลี่ยนชุดธีมเป็น 6 พาเลตต์ที่กำหนดเอง: Rose, Midnight, Berry, Sky, Earth, Sand (บวก Dark เดิม) ใช้กับหน้าเว็บ ไพ่ และกระดานเกม'] },
-    { v: '1.3.1', d: '2026-12-19', items: ['รวมธีมกับสกินไพ่เป็นชุดเดียว: เลือกธีมครั้งเดียวแล้วเปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง) มี 7 ธีม: Dark, Light, Ocean, Forest, Sunset, Neon, Royal'] },
-    { v: '1.3.0', d: '2026-12-19', items: ['เพิ่มเมนูตั้งค่า (ปุ่ม ⚙ ในหน้าเมนูและในเกม): ย้ายการเลือกภาษามาไว้ที่นี่ เพิ่มธีมสี 5 แบบ (Dark, Light, Ocean, Forest, Sunset) ที่ใช้กับทุกหน้าและทุกเกม และย้ายสกินไพ่มาไว้ที่นี่ด้วย ค่าที่เลือกจะถูกจำไว้ในเบราว์เซอร์'] },
-    { v: '1.2.0', d: '2026-12-19', items: ['เพิ่มสกินไพ่ 5 แบบ (Classic, Neon, Paper, Mono, Royal) เลือกได้จากปุ่มมุมขวาบน ใช้กับ Poker Memory และ Hit & Stay และจำค่าที่เลือกไว้ในเบราว์เซอร์'] },
-    { v: '1.1.3', d: '2026-12-19', items: ['แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว'] },
+    { v: '1.2.0', d: '2026-12-19', items: [
+      'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙ ในหน้าเมนูและในเกม): เลือกภาษาและธีมได้ที่นี่ ค่าที่เลือกจะถูกจำไว้ในเบราว์เซอร์',
+      'ธีมสี 7 แบบ (Dark เดิม, Rose, Midnight, Berry, Sky, Earth, Sand) เปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง)',
+      'ภาษาอังกฤษครอบคลุมทุกหน้า: เมนู เกมกำแพง Hit & Stay แผงออนไลน์ และ Patch note',
+  
+    'แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว'
+    ] },
     { v: '1.1.2', d: '2026-12-19', items: ['แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว'] },
     { v: '1.1.1', d: '2026-12-19', items: ['แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)'] },
     { v: '1.1.0', d: '2026-12-19', items: [
@@ -2878,16 +2878,13 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'แก้บั๊กธีม: พื้นหลังด้านล่างของหน้าเว็บมีแถบสีเข้มโผล่ขึ้นมาในธีมสว่าง ตอนนี้สีพื้นหลังตามธีมทั้งหน้า': 'Theme fix: a dark strip appeared at the bottom of the page in light themes. The background now follows the theme across the whole page.',
-    'เปลี่ยนชุดธีมเป็น 6 พาเลตต์ที่กำหนดเอง: Rose, Midnight, Berry, Sky, Earth, Sand (บวก Dark เดิม) ใช้กับหน้าเว็บ ไพ่ และกระดานเกม': 'Themes replaced by six custom palettes: Rose, Midnight, Berry, Sky, Earth, Sand (plus the original Dark), applied to the page, cards and boards.',
-    'รวมธีมกับสกินไพ่เป็นชุดเดียว: เลือกธีมครั้งเดียวแล้วเปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง) มี 7 ธีม: Dark, Light, Ocean, Forest, Sunset, Neon, Royal': 'Theme and card skin merged: one choice changes the page, cards and game boards (Soul Link, Wall Game).',
-    'เพิ่มสกินไพ่ 5 แบบ (Classic, Neon, Paper, Mono, Royal) เลือกได้จากปุ่มมุมขวาบน ใช้กับ Poker Memory และ Hit & Stay และจำค่าที่เลือกไว้ในเบราว์เซอร์': 'Added five card skins for Poker Memory and Hit & Stay, remembered in the browser.',
+    'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙': 'Added a Settings menu (gear button on the menu and in games) where you choose the language and theme; choices are remembered in the browser.',
+    'ธีมสี 7 แบบ (Dark เดิม': 'Seven colour themes (the original Dark, Rose, Midnight, Berry, Sky, Earth, Sand) change the page, cards and game boards (Soul Link, Wall Game).',
+    'ภาษาอังกฤษครอบคลุมทุกหน้า': 'English now covers every page: the menu, Wall Game, Hit & Stay, the online panel and the patch notes.',
     'แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว': 'Clock fix: offline games only count time while their own game is on screen. On the menu or another game the clock stops, so no time-out popup appears over other pages.',
     'แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว': 'Hit & Stay fix: when the hand wraps to a second row, cards and text no longer overlap the controls.',
     'แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)': 'Fix: offline game clocks stop while the home menu is shown (before, time ran out behind the menu and a "Computer wins" popup appeared over it).',
-    'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙': 'Added a Settings menu (gear button on the menu and in games) holding the language choice, themes and card skins; choices are remembered in the browser.',
     'Hit & Stay: เพิ่มแผงนับไพ่': 'Hit & Stay: added a card counter panel (tap to cross out cards seen), auto-cross and panel toggle options, and settings (computers, starting chips, limit range, ante, turn time).',
-    'แก้ภาษา: เมื่อเลือกภาษาอังกฤษ': 'Language fix: with English selected, the menu, Wall Game, Hit & Stay, the online panel and the patch notes are now fully in English.',
     'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม': 'Start menu: choose online or offline play before entering a game.',
     'Soul Link: บนจอกว้างแนวนอน กติกา ตั้งค่า และบันทึกอยู่ขวามือ ปรับจำนวนช่องขั้นต่ำต่อเส้นเชื่อมได้ และแผงตั้งค่าอ่านง่ายขึ้น': 'Soul Link: on wide landscape screens the rules, settings and log sit on the right; the minimum cells per link is adjustable and the settings panel is easier to read.',
     'Poker Memory: รายการมือไพ่อยู่ซ้าย กติกาและตั้งค่าอยู่ขวา เพิ่มกติกาชนะด้วยแต้มเป้าหมาย (ปรับได้ 1-20) เล่นกับบอทได้แบบออฟไลน์ และมีหน้าต่างสรุปผลพร้อมไพ่ทุกรอบ': 'Poker Memory: hand list on the left, rules and settings on the right; target-score win rule (1-20); offline play against bots; a result popup with every hand each round.',
