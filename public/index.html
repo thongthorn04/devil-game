@@ -363,6 +363,7 @@ details p{color:var(--mute);margin:8px 0 0}
 #homeMenu h1 span{color:var(--p1)}
 #homeMenu .hsub{color:var(--mute);margin:0}
 #homeMenu .hpatch{position:absolute;top:12px;right:0}
+#homeMenu .hset{right:auto;left:0}
 #homeMenu .hver{margin-top:auto;color:var(--mute);font-size:.85rem;letter-spacing:.04em}
 #pnCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:left}
 #pnCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
@@ -387,13 +388,34 @@ body[data-skin] .card.down{background:var(--sk-back);color:var(--sk-backfg);bord
 body[data-skin] #viewHit .pc:not(.back):not(.neg):not(.hid),body[data-skin] .hcard:not(.back):not(.neg){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
 body[data-skin] #viewHit .pc.neg:not(.hid),body[data-skin] .hcard.neg{background:var(--sk-neg);color:var(--sk-negfg);border-color:var(--sk-edge)}
 body[data-skin] #viewHit .pc.back,body[data-skin] .hcard.back{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
+/* ---- settings modal + themes ---- */
+#setCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:16px;text-align:left}
+#setCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
+#setCard .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute)}
+#setCard .srow.col{flex-direction:column;align-items:stretch;gap:8px}
+#setCard select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+#setCard .pnx{align-self:center}
+#themeBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+#themeBtns button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:10px;font-size:.85rem}
+#themeBtns button[aria-pressed=true]{border-color:var(--p1);box-shadow:0 0 0 2px var(--p1)}
+#themeBtns i{display:block;width:100%;height:26px;border-radius:6px;border:1px solid #8886}
+body[data-theme="light"]{color-scheme:light;--bg:#f1f2fa;--panel:#ffffff;--line:#d3d6ec;--text:#1b1e3b;--mute:#5a5f8e;--p1:#0b8f84;--p2:#d9602f;--good:#2e8b3e;--bad:#d0305a}
+body[data-theme="light"] #viewHit{--hbg:#f1f2fa;--hpanel:#ffffff;--hline:#d3d6ec;--text:#1b1e3b;--mute:#5a5f8e}
+body[data-theme="ocean"]{--bg:#0a1a2b;--panel:#10273d;--line:#1f4666;--text:#e6f4ff;--mute:#8fb3d1;--p1:#4fd1ff;--p2:#ffb86b}
+body[data-theme="ocean"] #viewHit{--hbg:#0a1a2b;--hpanel:#10273d;--hline:#1f4666;--text:#e6f4ff;--mute:#8fb3d1}
+body[data-theme="forest"]{--bg:#0f1d16;--panel:#16291f;--line:#284a38;--text:#e8f7ec;--mute:#93b9a1;--p1:#7be08a;--p2:#f0b35c}
+body[data-theme="forest"] #viewHit{--hbg:#0f1d16;--hpanel:#16291f;--hline:#284a38;--text:#e8f7ec;--mute:#93b9a1}
+body[data-theme="sunset"]{--bg:#231419;--panel:#331c25;--line:#5a3040;--text:#fff0ec;--mute:#d1a1a8;--p1:#ff9a76;--p2:#ffd166}
+body[data-theme="sunset"] #viewHit{--hbg:#231419;--hpanel:#331c25;--hline:#5a3040;--text:#fff0ec;--mute:#d1a1a8}
+body[data-theme="light"] svg#board,body[data-theme="light"] .wallbox svg{background:#12142a;border-radius:10px;--text:#ecebff;--mute:#9a9fcf;--line:#2c3160;--panel:#1b1e3b;--bg:#12142a;color:#ecebff}
+body[data-theme="light"] #viewHit .tablewrap{color:#efeeff;--text:#efeeff;--mute:#9aa0d6;--hpanel:#17193a;--hline:#2d3170}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <header>
     <h1 id="gameTitle">Soul <span>Link</span></h1>
-    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><select id="skinSel" aria-label="Card skin" title="สกินไพ่ / Card skin"><option value="">🃏 Classic</option><option value="neon">🃏 Neon</option><option value="paper">🃏 Paper</option><option value="mono">🃏 Mono</option><option value="royal">🃏 Royal</option></select><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
+    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="setBtn" type="button" aria-label="Settings" title="การตั้งค่า / Settings">⚙ ตั้งค่า</button><button id="langBtn" type="button" aria-label="Language" hidden></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button type="button" role="tab" id="tabLink" aria-selected="true">Soul Link</button>
@@ -403,6 +425,7 @@ body[data-skin] #viewHit .pc.back,body[data-skin] .hcard.back{background:var(--s
   </nav>
   <div id="netBar" hidden></div>
   <div id="homeMenu">
+    <button type="button" class="hpatch hset" id="homeSet">⚙ ตั้งค่า</button>
     <button type="button" class="hpatch" id="homePatch">📝 Patch note</button>
     <h1>Devil <span>Games</span></h1>
     <p class="hsub">เลือกวิธีเล่น</p>
@@ -590,6 +613,7 @@ body[data-skin] #viewHit .pc.back,body[data-skin] .hcard.back{background:var(--s
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
+<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><label class="srow"><span id="setSkinL">สกินไพ่</span><select id="skinSel" aria-label="Card skin" ><option value="">🃏 Classic</option><option value="neon">🃏 Neon</option><option value="paper">🃏 Paper</option><option value="mono">🃏 Mono</option><option value="royal">🃏 Royal</option></select></label><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
 <div class="overlay" id="pnOv"><div id="pnCard"></div></div>
 
 <div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
@@ -2664,8 +2688,9 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.3.0';
   var NOTES = [
+    { v: '1.3.0', d: '2026-12-19', items: ['เพิ่มเมนูตั้งค่า (ปุ่ม ⚙ ในหน้าเมนูและในเกม): ย้ายการเลือกภาษามาไว้ที่นี่ เพิ่มธีมสี 5 แบบ (Dark, Light, Ocean, Forest, Sunset) ที่ใช้กับทุกหน้าและทุกเกม และย้ายสกินไพ่มาไว้ที่นี่ด้วย ค่าที่เลือกจะถูกจำไว้ในเบราว์เซอร์'] },
     { v: '1.2.0', d: '2026-12-19', items: ['เพิ่มสกินไพ่ 5 แบบ (Classic, Neon, Paper, Mono, Royal) เลือกได้จากปุ่มมุมขวาบน ใช้กับ Poker Memory และ Hit & Stay และจำค่าที่เลือกไว้ในเบราว์เซอร์'] },
     { v: '1.1.3', d: '2026-12-19', items: ['แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว'] },
     { v: '1.1.2', d: '2026-12-19', items: ['แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว'] },
@@ -2702,12 +2727,46 @@ return { createGame };
 </script>
 <script>
 (function () {
-  var sel = document.getElementById('skinSel'), KEY = 'devilGamesSkin';
-  function apply(v) { if (v) document.body.setAttribute('data-skin', v); else document.body.removeAttribute('data-skin'); }
-  var cur = ''; try { cur = localStorage.getItem(KEY) || ''; } catch (e) {}
-  if (!/^(neon|paper|mono|royal)$/.test(cur)) cur = '';
-  sel.value = cur; apply(cur);
-  sel.addEventListener('change', function () { apply(sel.value); try { localStorage.setItem(KEY, sel.value); } catch (e) {} });
+  var $ = function (id) { return document.getElementById(id); };
+  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['light', 'Light', '#f1f2fa,#0b8f84'], ['ocean', 'Ocean', '#0a1a2b,#4fd1ff'], ['forest', 'Forest', '#0f1d16,#7be08a'], ['sunset', 'Sunset', '#231419,#ff9a76']];
+  var TXT = {
+    th: { title: 'ตั้งค่า', lang: 'ภาษา', theme: 'ธีมสี', skin: 'สกินไพ่', close: 'ปิด', btn: '⚙ ตั้งค่า' },
+    en: { title: 'Settings', lang: 'Language', theme: 'Theme', skin: 'Card skin', close: 'Close', btn: '⚙ Settings' }
+  };
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function setAttr(a, v) { if (v) document.body.setAttribute(a, v); else document.body.removeAttribute(a); }
+  var theme = get('devilGamesTheme'); if (!THEMES.some(function (t) { return t[0] === theme; })) theme = '';
+  var skin = get('devilGamesSkin'); if (!/^(neon|paper|mono|royal)$/.test(skin)) skin = '';
+  setAttr('data-theme', theme); setAttr('data-skin', skin);
+  var sel = $('skinSel'); sel.value = skin;
+  sel.addEventListener('change', function () { setAttr('data-skin', sel.value); put('devilGamesSkin', sel.value); });
+  var box = $('themeBtns');
+  THEMES.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0];
+    var sw = document.createElement('i'), c = t[2].split(',');
+    sw.style.background = 'linear-gradient(135deg,' + c[0] + ' 60%,' + c[1] + ' 60%)';
+    b.appendChild(sw); b.appendChild(document.createTextNode(t[1]));
+    b.addEventListener('click', function () { theme = t[0]; setAttr('data-theme', theme); put('devilGamesTheme', theme); mark(); });
+    box.appendChild(b);
+  });
+  function mark() { Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.dataset.t === theme ? 'true' : 'false'); }); }
+  function curLang() { return document.documentElement.lang === 'en' ? 'en' : 'th'; }
+  function labels() {
+    var x = TXT[curLang()];
+    $('setTitle').textContent = x.title; $('setLangL').textContent = x.lang; $('setThemeL').textContent = x.theme;
+    $('setSkinL').textContent = x.skin; $('setClose').textContent = x.close; $('langSel').value = curLang();
+    $('setBtn').textContent = x.btn; $('homeSet').textContent = x.btn;
+  }
+  $('langSel').addEventListener('change', function () {
+    var l = this.value === 'en' ? 'en' : 'th';
+    put('sl-lang', l); if (window.SoulLink && window.SoulLink.setLang) window.SoulLink.setLang(l); labels();
+  });
+  function open() { labels(); mark(); $('setOv').classList.add('show'); }
+  function close() { $('setOv').classList.remove('show'); }
+  $('setBtn').addEventListener('click', open); $('homeSet').addEventListener('click', open); $('setClose').addEventListener('click', close);
+  $('setOv').addEventListener('click', function (e) { if (e.target === this) close(); });
+  labels();
 })();
 </script>
 </body>
