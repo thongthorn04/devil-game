@@ -375,13 +375,25 @@ details p{color:var(--mute);margin:8px 0 0}
 #homeMenu .hb small{color:var(--mute);font-weight:400;font-size:.8rem}
 #homeMenu .hb.on{border-color:var(--p1);color:var(--p1)}
 #homeMenu .hb:hover{border-color:var(--p1)}
+/* ---- card skins (Poker Memory + Hit & Stay); default look = no data-skin ---- */
+#skinSel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 8px;font:inherit;font-size:.9rem;cursor:pointer}
+body[data-skin="neon"]{--sk-face:#0d1030;--sk-ink:#7df9ff;--sk-red:#ff4fa3;--sk-edge:#7df9ff;--sk-back:repeating-linear-gradient(45deg,#1a1450 0 6px,#0b0a26 6px 12px);--sk-backfg:#ff4fa3;--sk-backedge:#ff4fa3;--sk-neg:#2a0a3a;--sk-negfg:#ff4fa3}
+body[data-skin="paper"]{--sk-face:#f6ecd2;--sk-ink:#3b2a1a;--sk-red:#a3301f;--sk-edge:#8a6a3b;--sk-back:repeating-linear-gradient(45deg,#7a2020 0 6px,#5e1818 6px 12px);--sk-backfg:#f6ecd2;--sk-backedge:#f6ecd2;--sk-neg:#3b2a1a;--sk-negfg:#f6ecd2}
+body[data-skin="mono"]{--sk-face:#ffffff;--sk-ink:#000000;--sk-red:#c1121f;--sk-edge:#000000;--sk-back:repeating-linear-gradient(0deg,#222 0 4px,#444 4px 8px);--sk-backfg:#dddddd;--sk-backedge:#888888;--sk-neg:#000000;--sk-negfg:#ffffff}
+body[data-skin="royal"]{--sk-face:#1a2147;--sk-ink:#f2c14e;--sk-red:#ff8a7a;--sk-edge:#f2c14e;--sk-back:repeating-linear-gradient(45deg,#2a2350 0 5px,#4a3b8a 5px 10px);--sk-backfg:#f2c14e;--sk-backedge:#f2c14e;--sk-neg:#000000;--sk-negfg:#f2c14e}
+body[data-skin] .card:not(.down):not(.empty){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
+body[data-skin] .card.red:not(.down):not(.empty){color:var(--sk-red)}
+body[data-skin] .card.down{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
+body[data-skin] #viewHit .pc:not(.back):not(.neg):not(.hid),body[data-skin] .hcard:not(.back):not(.neg){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
+body[data-skin] #viewHit .pc.neg:not(.hid),body[data-skin] .hcard.neg{background:var(--sk-neg);color:var(--sk-negfg);border-color:var(--sk-edge)}
+body[data-skin] #viewHit .pc.back,body[data-skin] .hcard.back{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <header>
     <h1 id="gameTitle">Soul <span>Link</span></h1>
-    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
+    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><select id="skinSel" aria-label="Card skin" title="สกินไพ่ / Card skin"><option value="">🃏 Classic</option><option value="neon">🃏 Neon</option><option value="paper">🃏 Paper</option><option value="mono">🃏 Mono</option><option value="royal">🃏 Royal</option></select><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button type="button" role="tab" id="tabLink" aria-selected="true">Soul Link</button>
@@ -2652,8 +2664,9 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.1.3';
+  var APP_VERSION = '1.2.0';
   var NOTES = [
+    { v: '1.2.0', d: '2026-12-19', items: ['เพิ่มสกินไพ่ 5 แบบ (Classic, Neon, Paper, Mono, Royal) เลือกได้จากปุ่มมุมขวาบน ใช้กับ Poker Memory และ Hit & Stay และจำค่าที่เลือกไว้ในเบราว์เซอร์'] },
     { v: '1.1.3', d: '2026-12-19', items: ['แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว'] },
     { v: '1.1.2', d: '2026-12-19', items: ['แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว'] },
     { v: '1.1.1', d: '2026-12-19', items: ['แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)'] },
@@ -2685,6 +2698,16 @@ return { createGame };
   $('homePatch').addEventListener('click', showNotes);
   $('pnOv').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   if (!inRoomLink()) showMenu();   // ลิงก์เชิญหรือกลับเข้าห้องเดิมข้ามเมนูไปที่เกมเลย
+})();
+</script>
+<script>
+(function () {
+  var sel = document.getElementById('skinSel'), KEY = 'devilGamesSkin';
+  function apply(v) { if (v) document.body.setAttribute('data-skin', v); else document.body.removeAttribute('data-skin'); }
+  var cur = ''; try { cur = localStorage.getItem(KEY) || ''; } catch (e) {}
+  if (!/^(neon|paper|mono|royal)$/.test(cur)) cur = '';
+  sel.value = cur; apply(cur);
+  sel.addEventListener('change', function () { apply(sel.value); try { localStorage.setItem(KEY, sel.value); } catch (e) {} });
 })();
 </script>
 </body>

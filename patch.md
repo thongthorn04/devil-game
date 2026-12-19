@@ -53,7 +53,7 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 
 ## 8. Version and patch note
 
-- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.1.3 (V1.1.0 plus three fixes: offline clocks of Soul Link and Poker Memory run only while that game is on screen (they freeze on the home menu and while another game tab is open, and the first game no longer starts counting behind the menu on page load); offline game clocks are paused while the home menu is shown, and the Hit & Stay table reserves space when a hand grows to a second row of cards); the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
+- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.2.0 (V1.1.3 plus card skins: a skin picker in the header offers Classic, Neon, Paper, Mono and Royal for Poker Memory and Hit & Stay cards, stored in the browser's localStorage; V1.1.3 was V1.1.0 plus three fixes: offline clocks of Soul Link and Poker Memory run only while that game is on screen (they freeze on the home menu and while another game tab is open, and the first game no longer starts counting behind the menu on page load); offline game clocks are paused while the home menu is shown, and the Hit & Stay table reserves space when a hand grows to a second row of cards); the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
 
 ## Files changed
 
