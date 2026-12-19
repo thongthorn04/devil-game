@@ -5,11 +5,11 @@ const { createPoker, best7, cmpScore } = require('../games/poker.js');
 const RESULT_MS = +process.env.POKER_RESULT_MS || 30000; // โชว์ผลก่อนแจกรอบถัดไปเอง
 const meta = {
   id: 'poker', title: 'Poker Memory', min: 2, max: 6, bots: true,
-  opts: { secs: { min: 5, max: 120, def: 30 }, pick: { min: 10, max: 120, def: 30 }, level: { enum: [0, 1], def: 0 } },
+  opts: { secs: { min: 5, max: 120, def: 30 }, pick: { min: 10, max: 120, def: 30 }, level: { enum: [0, 1], def: 0 }, target: { min: 1, max: 20, def: 5 } },
 };
 const humansOnline = room => room.seats.some(s => !s.bot && s.ws);
 
-function start(room) { room.game = createPoker(room.seats.length, { secs: room.opts.secs, pick: room.opts.pick }); room.game.deal(Date.now()); room.nextAt = 0; }
+function start(room) { room.game = createPoker(room.seats.length, { secs: room.opts.secs, pick: room.opts.pick, target: room.opts.target }); room.game.deal(Date.now()); room.nextAt = 0; }
 function view(room, you, now) {
   const g = room.game.view(you, now);
   g.nextLeft = room.nextAt ? Math.max(0, room.nextAt - now) : 0;
@@ -19,7 +19,7 @@ function view(room, you, now) {
 function act(room, seat, m) {
   const P = room.game; if (!P || seat < 0) return false;
   const now = Date.now();
-  if (m.t === 'next') { if (seat !== 0 || P.S.phase !== 'result') return false; room.nextAt = 0; P.deal(now); return true; }
+  if (m.t === 'next') { if (seat !== 0 || P.S.phase !== 'result' || P.S.matchOver) return false; room.nextAt = 0; P.deal(now); return true; }
   if (m.t !== 'act') return false;
   if (m.a === 'ready') return P.ready(seat, now);
   if (m.a === 'confirm') return P.confirm(seat, +m.i, +m.j);
@@ -54,6 +54,7 @@ function tick(room, now) {
     return { wake: S.end };
   }
   if (S.phase === 'result') {
+    if (S.matchOver) return { wake: null };
     if (!room.nextAt) room.nextAt = now + RESULT_MS;
     if (now >= room.nextAt) { room.nextAt = 0; P.deal(now); return { changed: true }; }
     return { wake: room.nextAt };

@@ -3,7 +3,7 @@
 const { createLink } = require('../games/link.js');
 const meta = {
   id: 'link', title: 'Soul Link', min: 2, max: 2, bots: false,
-  opts: { size: { min: 5, max: 20, def: 15 }, pairs: { min: 1, max: 26, def: 13 }, place: { min: 10, max: 600, def: 120 }, verify: { min: 30, max: 900, def: 300 } },
+  opts: { size: { min: 5, max: 20, def: 15 }, pairs: { min: 1, max: 26, def: 13 }, place: { min: 10, max: 600, def: 120 }, verify: { min: 30, max: 900, def: 300 }, minPath: { min: 2, max: 30, def: 6 } },
 };
 function start(room) {
   room.opts.pairs = Math.min(room.opts.pairs, Math.floor(room.opts.size * room.opts.size / 4)); // ต้องมีช่องพอสำหรับทุกคู่

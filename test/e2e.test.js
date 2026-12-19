@@ -160,6 +160,33 @@ async function testPoker() {
   b.send({ t: 'next' }); await sleep(60); ok(a.last.g.phase === 'result', 'poker: only host can deal next');
   a.send({ t: 'again' }); await sleep(80); ok(a.last.status === 'lobby', 'poker: host ends match -> lobby');
   [a, b, c3].forEach(c => c.ws.close());
+  // target score: first to reach it wins the match, no more rounds
+  const [h, j] = await room(2, 'poker', { secs: 5, pick: 10, target: 1 });
+  h.send({ t: 'start' }); await sleep(100);
+  ok(h.last.g.target === 1 && h.last.g.matchOver === false, 'poker: target exposed, match not over before a result');
+  [h, j].forEach(c => c.send({ t: 'act', a: 'ready' })); await sleep(120);
+  h.send({ t: 'act', a: 'confirm', i: 0, j: 1 }); j.send({ t: 'act', a: 'confirm', i: 2, j: 3 }); await sleep(150);
+  ok(h.last.g.phase === 'result' && h.last.g.matchOver === true && h.last.g.matchWinners.length >= 1, 'poker: reaching the target ends the match');
+  const rr = h.last.g.round; h.send({ t: 'next' }); await sleep(100);
+  ok(h.last.g.round === rr && h.last.g.phase === 'result', 'poker: no next round after match over');
+  ok(!(await until(() => h.last.g.round !== rr, 1500)), 'poker: no auto-deal after match over');
+  let bad = false; try { const [q] = await room(2, 'poker', { target: 99 }); bad = !!(q && q.last && q.last.opts && q.last.opts.target === 99); } catch (e) {}
+  ok(!bad, 'poker: out-of-range target rejected');
+  [h, j].forEach(c => c.ws.close());
+}
+
+async function testHitOpts() {
+  console.log('--- Hit & Stay options');
+  const [a, b] = await room(2, 'hit', { chips: 50, limitMin: 10, limitMax: 10, ante: 2, anteEvery: 0 });
+  a.send({ t: 'start' }); await sleep(120);
+  const g = a.last.g;
+  ok(g.limit === 10 && g.ante === 2, 'hit opts: fixed limit and ante applied');
+  ok(g.seats[0].chips === 48 && g.seats[1].chips === 48, 'hit opts: starting chips applied (50 minus ante 2)');
+  [a, b].forEach(c => c.ws.close());
+  const [c1, c2] = await room(2, 'hit', { counter: 0, auto: 1, turn: 20 });
+  c1.send({ t: 'start' }); await sleep(120);
+  ok(c1.last.g.cfg.counter === false && c1.last.g.cfg.auto === true && c1.last.g.total === 20000, 'hit opts: counter off, auto-mark on, 20s turn exposed in view');
+  [c1, c2].forEach(c => c.ws.close());
 }
 
 (async () => {
@@ -172,7 +199,7 @@ async function testPoker() {
   xs.send({ t: 'opt', k: 'level', v: 7 }); await sleep(30); ok(xs.last.opts.level === 0, 'invalid option ignored');
   xs.send({ t: 'opt', k: 'level', v: 1 }); await sleep(30); ok(xs.last.opts.level === 1, 'host can change option');
   xs.ws.close();
-  await testHit(); await testWall(); await testLink(); await testPoker();
+  await testHit(); await testWall(); await testLink(); await testPoker(); await testHitOpts();
   await sleep(300);
   console.log('rooms left: ' + rooms.size);
   console.log(fail ? 'FAILED ' + fail : 'ALL PASSED'); process.exit(fail ? 1 : 0);
