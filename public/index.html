@@ -408,6 +408,8 @@ body[data-theme] .card.down{background:var(--sk-back);color:var(--sk-backfg);bor
 body[data-theme] #viewHit .pc:not(.back):not(.neg):not(.hid),body[data-theme] .hcard:not(.back):not(.neg){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
 body[data-theme] #viewHit .pc.neg:not(.hid),body[data-theme] .hcard.neg{background:var(--sk-neg);color:var(--sk-negfg);border-color:var(--sk-edge)}
 body[data-theme] #viewHit .pc.back,body[data-theme] .hcard.back{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
+html[lang="en"] #viewHit .me .pc.open::after{content:'Open'}
+html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 </style>
 </head>
 <body>
@@ -2687,8 +2689,9 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.4.1';
+  var APP_VERSION = '1.4.2';
   var NOTES = [
+    { v: '1.4.2', d: '2026-12-19', items: ['แก้ภาษา: เมื่อเลือกภาษาอังกฤษ หน้าเมนู เกมกำแพง Hit & Stay แผงออนไลน์ และ Patch note แสดงเป็นอังกฤษทั้งหมด (เดิมยังเป็นไทย)'] },
     { v: '1.4.1', d: '2026-12-19', items: ['แก้บั๊กธีม: พื้นหลังด้านล่างของหน้าเว็บมีแถบสีเข้มโผล่ขึ้นมาในธีมสว่าง ตอนนี้สีพื้นหลังตามธีมทั้งหน้า'] },
     { v: '1.4.0', d: '2026-12-19', items: ['เปลี่ยนชุดธีมเป็น 6 พาเลตต์ที่กำหนดเอง: Rose, Midnight, Berry, Sky, Earth, Sand (บวก Dark เดิม) ใช้กับหน้าเว็บ ไพ่ และกระดานเกม'] },
     { v: '1.3.1', d: '2026-12-19', items: ['รวมธีมกับสกินไพ่เป็นชุดเดียว: เลือกธีมครั้งเดียวแล้วเปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง) มี 7 ธีม: Dark, Light, Ocean, Forest, Sunset, Neon, Royal'] },
@@ -2766,6 +2769,197 @@ return { createGame };
   $('setBtn').addEventListener('click', open); $('homeSet').addEventListener('click', open); $('setClose').addEventListener('click', close);
   $('setOv').addEventListener('click', function (e) { if (e.target === this) close(); });
   labels();
+})();
+</script>
+<script>
+/* English layer for the parts of the UI that are written in Thai (home menu, Wall, Hit & Stay, online panel, patch notes).
+   Soul Link and Poker Memory have their own dictionaries. When the language is English, Thai text nodes and
+   attributes are rewritten from this table (originals are kept so switching back restores them). */
+(function () {
+  'use strict';
+  var COLORS = { 'แดง': 'Red', 'น้ำเงิน': 'Blue', 'เขียว': 'Green', 'เหลือง': 'Yellow' };
+  var C = '(แดง|น้ำเงิน|เขียว|เหลือง)';
+  /* exact (whole text node, trimmed) */
+  var EXACT = {
+    'เกม': 'Wall ', 'กำแพง': 'Game', 'เกมกำแพง': 'Wall Game', 'ผู้เล่น': 'Players', 'กลาง': 'Medium', 'ง่าย': 'Easy', 'ยาก': 'Hard',
+    'ปิด': 'Close', 'ออก': 'Leave', 'ห้อง': 'Room', 'ตั้งค่า': 'Settings', 'กติกา': 'Rules', 'คุณ': 'You', 'บอท': 'Bot',
+    'นำ': 'Lead', 'ตกรอบ': 'Out', 'พร้อม': 'Ready'
+  };
+  /* regex rules (dynamic text), applied first */
+  var RX = [
+    [new RegExp('ตาฝั่ง' + C, 'g'), function (m, c) { return "Turn of " + COLORS[c]; }],
+    [new RegExp('บอทฝั่ง' + C + 'กำลังคิด…', 'g'), function (m, c) { return 'Bot (' + COLORS[c] + ') is thinking…'; }],
+    [new RegExp('ฝั่ง' + C + 'ชนะ!', 'g'), function (m, c) { return COLORS[c] + ' wins!'; }],
+    [new RegExp('คุณคือฝั่ง' + C, 'g'), function (m, c) { return 'You are ' + COLORS[c]; }],
+    [new RegExp('\\(ฝั่ง' + C + '\\) เดิน…', 'g'), function (m, c) { return '(' + COLORS[c] + ') to move…'; }],
+    [/ใบที่ (\d+)/g, 'card $1']
+  ];
+  /* phrases (substring), longest first */
+  var PH = [
+    ['ออกจากห้องและกลับเมนูหลัก?', 'Leave the room and return to the main menu?'],
+    ['เล่นกับเพื่อน สร้างห้องหรือเข้าห้องด้วยรหัส', 'Play with friends: create a room or join with a code'],
+    ['เล่นกับคอมพิวเตอร์ หรือผลัดกันบนเครื่องนี้', 'Play against the computer, or take turns on this device'],
+    ['เลือกวิธีเล่น', 'Choose how to play'], ['เล่นออนไลน์กับเพื่อน', 'Play online with friends'],
+    ['เล่นออนไลน์', 'Play online'], ['เล่นออฟไลน์', 'Play offline'], ['ออนไลน์', 'Online'], ['เมนู', 'Menu'],
+    /* Wall */
+    ['หมากต่อคน', 'Pieces each'], ['เล่นกับบอท', 'Play vs bot'], ['เริ่มเกมใหม่', 'New game'],
+    ['วางหมากวงกลมลงช่องว่าง', 'place a circle piece on an empty cell'], ['วางหมากสี่เหลี่ยมลงช่องว่าง', 'place a square piece on an empty cell'],
+    ['เลือกหมากของคุณ', 'select one of your pieces'], ['แตะช่องสีเหลืองเพื่อเดิน', 'tap a yellow cell to move'],
+    ['เลี้ยว: แตะช่องสีเหลือง', 'turn: tap a yellow cell'], ['แตะเส้นประเพื่อวางกำแพง', 'tap a dashed line to place a wall'],
+    ['แตะกำแพงเส้นประที่ต้องการทุบ', 'tap the dashed wall you want to smash'], ['ย้อนการเดิน', 'Undo move'], ['ยกเลิก', 'Cancel'],
+    ['🔨 ทุบกำแพง', '🔨 Smash wall'], ['ข้ามตาที่ค้าง', 'Skip stuck turn'], ['เสมอ: ', 'Draw: '], ['กลับห้องรอ / เล่นใหม่', 'Back to lobby / play again'],
+    ['คุณกำลังดูอยู่ (ห้องเต็มหรือเริ่มเกมแล้ว)', 'You are watching (room full or game already started)'], ['คุณกำลังดูอยู่', 'You are watching'],
+    ['รอ ', 'Waiting for '], ['กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9', 'Board: 2 players 7×7 · 3 players 8×8 · 4 players 9×9'],
+    ['1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)', '1. Take turns placing pieces on empty cells until all are placed (the second round runs in reverse order).'],
+    ['2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพงหรือหยุดทับหมากอื่น',
+     '2. On your turn: pick a piece and you must move (you may stay put only when none of your pieces can move, by tapping the piece again). You cannot cross walls or stop on another piece.'],
+    ['● วงกลม: เฉียง 1 ช่อง (ต้องอ้อมมุมได้อย่างน้อยหนึ่งทางโดยไม่ติดกำแพง)', '● Circle: 1 cell diagonally (at least one way around the corner must be free of walls).'],
+    ['■ สี่เหลี่ยม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง', '■ Square: tap twice. The first tap moves 1 cell straight, the second forces a 1-cell turn.'],
+    ['3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน', '3. After moving you must place 1 wall on a side of the cell your piece stands on.'],
+    ['🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ',
+     '🔨 Each side may smash one wall per game, before moving on its own turn. Only a wall touching one of your pieces, with no piece on the other side, then move as usual.'],
+    ['4. จบเมื่อไม่มีพื้นที่ไหนมีหมากต่างสีอยู่ร่วมกัน นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด',
+     '4. The game ends when no region holds pieces of different colours. Count the cells each player controls; ties are broken by the largest single region.'],
+    ['วางหมาก', 'Place a piece'], ['สี่เหลี่ยม', 'square'], ['วงกลม', 'circle'],
+    /* Hit & Stay */
+    ['สำรับไพ่ (35 ใบ)', 'Deck (35 cards)'],
+    ['ไพ่ที่เห็นบนโต๊ะถูกขีดให้อัตโนมัติ แตะเพิ่มได้ถ้าจำไพ่ที่เห็นมาก่อนแล้ว (รีเซ็ตเองทุกรอบ)', 'Cards visible on the table are crossed out automatically. Tap more if you remember cards seen earlier (resets every round).'],
+    ['แตะไพ่ที่ออกมาแล้วเพื่อขีดทิ้ง ไว้คาดการณ์ไพ่ที่เหลือ (รีเซ็ตเองทุกรอบ)', 'Tap cards that have appeared to cross them out and estimate what is left (resets every round).'],
+    [' · ค่าเฉลี่ยไพ่ที่เหลือ ', ' · average of remaining cards '], ['ล้างที่ขีดทั้งหมด', 'Clear all marks'], ['เหลือ ', 'Left: '], [' ใบ', ' cards'],
+    ['คอมพิวเตอร์', 'Computer'], ['เริ่มแมตช์ใหม่', 'New match'],
+    ['จำนวนคอมพิวเตอร์ (1-4)', 'Computers (1-4)'], ['ชิปเริ่มต้นรอบ (1-10)', 'Ante per round (1-10)'], ['ชิปเริ่มต้น (5-200)', 'Starting chips (5-200)'],
+    ['ตัวเลขจำกัดต่ำสุด (4-20)', 'Minimum limit (4-20)'], ['ตัวเลขจำกัดสูงสุด (4-20)', 'Maximum limit (4-20)'],
+    ['เพิ่มชิปเริ่มต้นรอบทุก ๆ กี่รอบ (0 = ไม่เพิ่ม)', 'Raise the ante every N rounds (0 = never)'], ['แสดงแผงนับไพ่', 'Show card counter'],
+    ['ขีดไพ่ที่เห็นบนโต๊ะให้อัตโนมัติ', 'Auto-cross cards visible on the table'], ['เปลี่ยนค่าแล้วจะเริ่มแมตช์ใหม่ทันที', 'Changing a value starts a new match immediately'],
+    ['ค่าเริ่มต้นด้านล่างปรับได้ในตั้งค่า (ออนไลน์ตอนสร้างห้อง): 5 คน (คุณ + คอมพิวเตอร์ 4) สำรับ 35 ใบ: เลข 1–7 มี (8 − เลข) ใบ และไพ่ดำ −1 อีก 7 ใบ',
+     'Defaults below can be changed in Settings (online: when creating the room): 5 players (you + 4 computers). 35-card deck: each number 1–7 has (8 − number) copies, plus seven black −1 cards.'],
+    ['ทุกรอบทอยเต๋าได้ "ตัวเลขจำกัด" 8–13 ทุกคนวางชิปเริ่มต้นรอบละ 1 (เริ่มแมตช์คนละ 30 และเพิ่ม 1 ทุก 4 รอบ) แล้วแจกไพ่คนละ 3 ใบ แต่ละคนเลือกเปิด 1 ใบ อีก 2 ใบคว่ำ',
+     'Each round a die roll sets the "limit" (8–13). Everyone posts the ante (1 per round; 30 chips each at the start, +1 every 4 rounds), then gets 3 cards. Each player turns 1 card face up and keeps 2 face down.'],
+    ['ลำดับรอบ: เดิมพันรอบที่ 1 → Hit/Stay (ไพ่ที่จั่วเปิดหมด) → เดิมพันรอบที่ 2 → เปิดไพ่ เดิมพันแบบโป๊กเกอร์: Check/Call, Raise ไปที่จำนวนที่ต้องการ (หรือ All-in), Fold',
+     'Round order: betting round 1 → Hit/Stay (drawn cards are all face up) → betting round 2 → showdown. Betting works like poker: Check/Call, Raise to any amount (or All-in), Fold.'],
+    ['คุณเห็นแต้มรวมของตัวเองเท่านั้น คนอื่นเห็นแค่ไพ่ที่เปิด การเกินตัวเลขจำกัดไม่ได้ตกรอบทันที (ไม่มีใครรู้) จะบลัฟต่อหรือ Fold ก็ได้ ตอนเปิดไพ่แต้มที่เกินจะแพ้ คนที่ Fold ไม่ต้องเปิดไพ่ ผู้ชนะคือคนที่เหลืออยู่และแต้มสูงสุดโดยไม่เกิน ได้ชิปกลางโต๊ะ ถ้าแต้มเท่ากัน คนที่ถือไพ่จำนวนมากกว่าชนะ และถ้าจำนวนไพ่เท่ากันด้วยถึงจะแบ่งกัน (ถ้าไม่มีใครไม่เกิน ชิปสะสมไปรอบหน้า) ชิปหมดคือตกรอบ กติกาส่วนนี้ผมสร้างตามภาพ ไม่ใช่กติกาทางการ', 'You only see your own total; others see just the face-up cards. Going over the limit does not knock you out immediately (nobody knows), so you may keep bluffing or fold. At showdown anyone over the limit loses, and a player who folded does not have to show cards. The winner is the remaining player with the highest total without going over and takes the pot. If totals tie, the player holding more cards wins, and only if the card counts also tie is the pot split (if nobody is within the limit, the chips carry over to the next round). A player with no chips left is out. These rules were built from a reference image and are not an official rule set.'],
+    ['ตัวเลขจำกัด', 'Limit'], ['ชิปเดิมพัน', 'Bet chips'], ['ชิปเริ่มต้นรอบละ ', 'Ante per round '], [' · ชิปเริ่มต้นรอบละ ', ' · ante per round '], ['รอบที่ ', 'Round '],
+    ['ผู้เล่น (คุณ)', 'Player (you)'], ['คอม ', 'CPU '],
+    ['เลือกไพ่ที่จะเปิด', 'Choose a card to reveal'], ['เดิมพันรอบที่ 1', 'Betting round 1'], ['จั่วไพ่ Hit / Stay', 'Hit / Stay draw'], ['เดิมพันรอบที่ 2', 'Betting round 2'],
+    ['เปิดไพ่', 'Showdown'], ['จบเกม', 'Game over'], ['คนอื่นเห็น ', 'Others see '], ['  |  แต้มจริงของคุณ ', '  |  your real total '], [' (เกินเป้า)', ' (over the limit)'], ['เห็น ', 'Seen '],
+    ['แตะไพ่ 1 ใบของคุณเพื่อ "เปิด" ให้ทุกคนเห็น (อีก 2 ใบคว่ำ)', 'Tap one of your cards to reveal it to everyone (the other 2 stay face down)'],
+    ['รอผู้เล่นอื่นเลือกไพ่…', 'Waiting for other players to choose a card…'],
+    ['ตาคุณ: จั่ว (Hit) หรือหยุด (Stay)', 'Your turn: draw (Hit) or stop (Stay)'], [' · แต้มคุณเกินแล้ว (คนอื่นไม่รู้) จะบลัฟหรือหมอบก็ได้', ' · you are over the limit (others cannot tell); bluff or fold'],
+    ['Hit จั่วไพ่', 'Hit (draw)'], ['Stay หยุด', 'Stay'], [' ตัดสินใจเดิมพัน…', ' is deciding a bet…'], [' ตัดสินใจ…', ' is deciding…'],
+    ['ตาคุณ: ลงขันแล้ว ', 'Your turn: paid '], ['ต้องจ่ายเพิ่ม ', 'to call '], ['เช็คหรือเริ่มเดิมพันได้', 'you may check or start betting'],
+    ['Raise ไปที่ ', 'Raise to '], ['½ กองกลาง', '½ pot'], ['กองกลาง', 'Pot'],
+    ['ทุกคนเกินตัวเลขจำกัด ไม่มีผู้ชนะ ชิปสะสมไปรอบหน้า', 'Everyone went over the limit: no winner, the chips carry over to the next round.'],
+    [' ชนะด้วยแต้ม ', ' wins with '], [' (แต้มเท่ากัน แต่ไพ่มากกว่า)', ' (tied, but with more cards)'], [' ได้ ', ' gets '], [' ชิป', ' chips'], [' คนละ', ' each'],
+    [' (เศษ ', ' (remainder '], [' สะสมต่อ)', ' carries over)'], [' และ ', ' and '], [' — จบเกม ผู้ชนะ: ', ' - game over, winner: '],
+    ['รอบต่อไปเลย', 'Next round now'], ['กลับไปห้อง / เล่นใหม่', 'Back to the room / play again'], ['รอโฮสต์เริ่มใหม่…', 'Waiting for the host to restart…'],
+    ['รอบถัดไปใน ', 'Next round in '], [' วินาที', ' s'], ['รอบนี้', 'this round'],
+    ['แจกรอบถัดไป', 'Deal next round'], ['รอคนอื่น…', 'Waiting for others…'], ['ยืนยันแล้ว รอคนอื่น…', 'Confirmed, waiting for others…'], ['✓ เลือกแล้ว', '✓ Chosen'],
+    /* online panel */
+    ['2–5 คน · เดิมพันแบบโป๊กเกอร์', '2–5 players · poker-style betting'], ['2–4 คน · วางกำแพงล้อมพื้นที่', '2–4 players · wall off territory'],
+    ['2 คน · วางจุด ท้าทาย ลากเส้นเชื่อม', '2 players · place dots, challenge, draw links'], ['2–6 คน · จำไพ่ 16 ใบ เลือก 2 ใบ', '2–6 players · memorise 16 cards, pick 2'],
+    ['ชิปเริ่มต้นรอบ', 'Ante per round'], ['ชิปเริ่มต้น', 'Starting chips'], ['ตัวเลขจำกัดต่ำสุด', 'Minimum limit'], ['ตัวเลขจำกัดสูงสุด', 'Maximum limit'],
+    ['เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', 'Raise ante every N rounds (0=never)'], ['เวลาต่อตา (วินาที)', 'Time per turn (s)'], ['แผงนับไพ่', 'Card counter'], ['ขีดไพ่อัตโนมัติ', 'Auto-cross cards'],
+    ['ขนาดกระดาน', 'Board size'], ['คู่ตัวอักษร', 'Letter pairs'], ['เวลาวาง (วินาที)', 'Place time (s)'], ['เวลาพิสูจน์ (วินาที)', 'Verify time (s)'], ['ช่องขั้นต่ำต่อเส้น', 'Min cells per link'],
+    ['เวลาจำ (วินาที)', 'Memorise time (s)'], ['เวลาเลือก (วินาที)', 'Pick time (s)'], ['แต้มเป้าหมาย', 'Target score'],
+    ['เปิดจากไฟล์: กรอกที่อยู่เซิร์ฟเวอร์ด้านล่าง (เช่น wss://games.example.com) หรือเปิดผ่านเว็บของเซิร์ฟเวอร์', 'Opened from a file: enter the server address below (e.g. wss://games.example.com) or open the server\'s web page.'],
+    ['เชื่อมต่อไม่ได้', 'Cannot connect'], ['กำลังเชื่อมต่อ…', 'Connecting…'], ['การเชื่อมต่อหลุด กำลังต่อใหม่…', 'Connection lost, reconnecting…'],
+    ['ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์', 'Not connected to the server'], ['เกิดข้อผิดพลาด', 'An error occurred'],
+    ['คัดลอกแล้ว ✓', 'Copied ✓'], ['คัดลอกลิงก์นี้', 'Copy this link'], ['ชื่อของคุณ', 'Your name'], ['ชื่อที่แสดง', 'Display name'], ['สร้างห้องใหม่', 'Create a new room'], ['สร้างห้อง ', 'Create room: '],
+    ['หรือเข้าห้องของเพื่อน', 'Or join a friend\'s room'], ['รหัส 4 ตัว', '4-character code'], ['เข้าห้อง', 'Join room'], ['ใส่รหัสห้อง 4 ตัว', 'Enter the 4-character room code'],
+    ['wss://เซิร์ฟเวอร์ของคุณ', 'wss://your-server'], ['ที่อยู่เซิร์ฟเวอร์', 'Server address'], ['รหัสห้อง', 'Room code'], ['คัดลอกลิงก์เชิญ', 'Copy invite link'],
+    ['ผู้เล่น ', 'Players '], [' · คุณกำลังดูอยู่', ' · you are watching'], ['+ เพิ่มบอท', '+ Add bot'], ['เริ่มเกม', 'Start game'],
+    ['ต้องมีผู้เล่นอย่างน้อย ', 'At least '], [' คน ส่งรหัสหรือลิงก์ให้เพื่อน', ' players are needed. Send the code or link to a friend'], [' หรือเพิ่มบอท', ' or add a bot'],
+    ['รอโฮสต์กดเริ่มเกม…', 'Waiting for the host to start…'], ['ออกจากห้อง', 'Leave room'], ['ห้อง ', 'Room '],
+    ['อยู่ในห้องแล้ว', 'Already in a room'], ['ไม่รู้จักเกมนี้', 'Unknown game'], ['เซิร์ฟเวอร์เต็ม ลองใหม่ภายหลัง', 'Server full, try again later'], ['สร้างห้องไม่สำเร็จ', 'Could not create the room'],
+    ['ไม่พบห้องนี้', 'Room not found'], ['เปิดห้องนี้จากที่อื่นแล้ว', 'This room was opened somewhere else'], ['ยังไม่ได้เข้าห้อง', 'Not in a room'], ['โฮสต์ปิดห้องแล้ว', 'The host closed the room'],
+    ['โฮสต์หลุดการเชื่อมต่อ', 'The host disconnected'],
+    /* patch note chrome */
+    ['คุณ', 'you']
+  ];
+  /* patch notes (whole bullet text) */
+  var NOTES = {
+    'แก้บั๊กธีม: พื้นหลังด้านล่างของหน้าเว็บมีแถบสีเข้มโผล่ขึ้นมาในธีมสว่าง ตอนนี้สีพื้นหลังตามธีมทั้งหน้า': 'Theme fix: a dark strip appeared at the bottom of the page in light themes. The background now follows the theme across the whole page.',
+    'เปลี่ยนชุดธีมเป็น 6 พาเลตต์ที่กำหนดเอง: Rose, Midnight, Berry, Sky, Earth, Sand (บวก Dark เดิม) ใช้กับหน้าเว็บ ไพ่ และกระดานเกม': 'Themes replaced by six custom palettes: Rose, Midnight, Berry, Sky, Earth, Sand (plus the original Dark), applied to the page, cards and boards.',
+    'รวมธีมกับสกินไพ่เป็นชุดเดียว: เลือกธีมครั้งเดียวแล้วเปลี่ยนทั้งหน้าเว็บ ไพ่ และกระดานเกม (Soul Link, เกมกำแพง) มี 7 ธีม: Dark, Light, Ocean, Forest, Sunset, Neon, Royal': 'Theme and card skin merged: one choice changes the page, cards and game boards (Soul Link, Wall Game).',
+    'เพิ่มสกินไพ่ 5 แบบ (Classic, Neon, Paper, Mono, Royal) เลือกได้จากปุ่มมุมขวาบน ใช้กับ Poker Memory และ Hit & Stay และจำค่าที่เลือกไว้ในเบราว์เซอร์': 'Added five card skins for Poker Memory and Hit & Stay, remembered in the browser.',
+    'แก้บั๊กนาฬิกา: เกมออฟไลน์นับเวลาเฉพาะตอนที่อยู่ในหน้าเกมนั้นเท่านั้น ถ้าอยู่หน้าเมนูหรืออยู่เกมอื่นนาฬิกาจะหยุด ไม่มี popup หมดเวลาโผล่ทับแล้ว': 'Clock fix: offline games only count time while their own game is on screen. On the menu or another game the clock stops, so no time-out popup appears over other pages.',
+    'แก้บั๊ก Hit & Stay: เมื่อไพ่ในมือเยอะจนขึ้นแถวใหม่ ไพ่และข้อความไม่ทับกล่องปุ่มด้านล่างแล้ว': 'Hit & Stay fix: when the hand wraps to a second row, cards and text no longer overlap the controls.',
+    'แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)': 'Fix: offline game clocks stop while the home menu is shown (before, time ran out behind the menu and a "Computer wins" popup appeared over it).',
+    'เพิ่มเมนูตั้งค่า (ปุ่ม ⚙': 'Added a Settings menu (gear button on the menu and in games) holding the language choice, themes and card skins; choices are remembered in the browser.',
+    'Hit & Stay: เพิ่มแผงนับไพ่': 'Hit & Stay: added a card counter panel (tap to cross out cards seen), auto-cross and panel toggle options, and settings (computers, starting chips, limit range, ante, turn time).',
+    'แก้ภาษา: เมื่อเลือกภาษาอังกฤษ': 'Language fix: with English selected, the menu, Wall Game, Hit & Stay, the online panel and the patch notes are now fully in English.',
+    'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม': 'Start menu: choose online or offline play before entering a game.',
+    'Soul Link: บนจอกว้างแนวนอน กติกา ตั้งค่า และบันทึกอยู่ขวามือ ปรับจำนวนช่องขั้นต่ำต่อเส้นเชื่อมได้ และแผงตั้งค่าอ่านง่ายขึ้น': 'Soul Link: on wide landscape screens the rules, settings and log sit on the right; the minimum cells per link is adjustable and the settings panel is easier to read.',
+    'Poker Memory: รายการมือไพ่อยู่ซ้าย กติกาและตั้งค่าอยู่ขวา เพิ่มกติกาชนะด้วยแต้มเป้าหมาย (ปรับได้ 1-20) เล่นกับบอทได้แบบออฟไลน์ และมีหน้าต่างสรุปผลพร้อมไพ่ทุกรอบ': 'Poker Memory: hand list on the left, rules and settings on the right; target-score win rule (1-20); offline play against bots; a result popup with every hand each round.',
+    'เกมกำแพง: ใช้ธีมมืดเหมือนเกมอื่น กระดานใหญ่ขึ้น และกติกาอยู่ขวามือ': 'Wall Game: dark theme like the other games, a bigger board, and the rules on the right.',
+    'เปิดตัว 4 เกม: Hit & Stay, เกมกำแพง, Soul Link, Poker Memory เล่นออนไลน์ได้ทุกเกมด้วยรหัสห้อง': 'Launch of four games: Hit & Stay, Wall Game, Soul Link, Poker Memory. All can be played online with a room code.'
+  };
+  PH.sort(function (a, b) { return b[0].length - a[0].length; });
+  function tr(s) {
+    var t = s.trim(); if (!/[\u0E00-\u0E7F]/.test(t)) return s;
+    var lead = s.slice(0, s.indexOf(t)), trail = s.slice(s.indexOf(t) + t.length);
+    var nk = NOTES[t] ? t : Object.keys(NOTES).filter(function (k) { return t.indexOf(k.slice(0, 26)) === 0; })[0];
+    if (nk) return lead + NOTES[nk] + trail;
+    if (EXACT[t]) return lead + EXACT[t] + trail;
+    var r = s, i;
+    for (i = 0; i < RX.length; i++) r = r.replace(RX[i][0], RX[i][1]);
+    for (i = 0; i < PH.length; i++) if (r.indexOf(PH[i][0]) >= 0) r = r.split(PH[i][0]).join(PH[i][1]);
+    return r;
+  }
+  /* additional notes for the home-menu patch list use items from NOTES with partial text: translate bullets of V1.1.0 by prefix */
+  function isEn() { return document.documentElement.lang === 'en'; }
+  var ATTRS = ['placeholder', 'title', 'aria-label'], busy = false;
+  function doText(n) {
+    var v = n.nodeValue;
+    if (!/[\u0E00-\u0E7F]/.test(v)) return;
+    if (!isEn()) return;
+    var o = tr(v); if (o !== v) { n.__th = v; n.__en = o; busy = true; n.nodeValue = o; busy = false; }
+  }
+  function doEl(el) {
+    if (el.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a);
+      if (v && /[\u0E00-\u0E7F]/.test(v) && isEn()) {
+        var o = tr(v); if (o !== v) { (el.__tha = el.__tha || {})[a] = v; busy = true; el.setAttribute(a, o); busy = false; }
+      }
+    }
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+    doEl(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) { if (!(n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))) doText(n); } else doEl(n); }
+  }
+  function restore() {
+    var w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), n;
+    busy = true;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) { if (n.__th != null && n.nodeValue === n.__en) n.nodeValue = n.__th; n.__th = null; }
+      else if (n.__tha) { for (var a in n.__tha) n.setAttribute(a, n.__tha[a]); n.__tha = null; }
+    }
+    busy = false;
+  }
+  var mo = new MutationObserver(function (list) {
+    if (busy) return;
+    if (!isEn()) return;
+    list.forEach(function (m) {
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doEl(m.target);
+      else m.addedNodes.forEach(walk);
+    });
+  });
+  mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  var lastLang = document.documentElement.lang;
+  new MutationObserver(function () {
+    if (document.documentElement.lang === lastLang) return;
+    lastLang = document.documentElement.lang;
+    if (isEn()) walk(document.documentElement); else restore();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  var oc = window.confirm; window.confirm = function (m) { return oc.call(window, isEn() ? tr(String(m)) : m); };
+  if (isEn()) walk(document.documentElement);
+  window.DG_EN = { tr: tr, walk: function () { walk(document.documentElement); } };
 })();
 </script>
 </body>
