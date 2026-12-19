@@ -356,12 +356,20 @@ details p{color:var(--mute);margin:8px 0 0}
   .sl-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 }
 /* ---------- เมนูหน้าแรก ---------- */
-#homeMenu{display:none;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:48px 0 24px}
+#homeMenu{display:none;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:48px 0 24px;position:relative;min-height:calc(100vh - 70px)}
 .home-on #homeMenu{display:flex}
 .home-on>header,.home-on>.tabs,.home-on>.view,.home-on>#netBar{display:none!important}
 #homeMenu h1{font-family:var(--display);font-size:2.6rem;margin:0}
 #homeMenu h1 span{color:var(--p1)}
 #homeMenu .hsub{color:var(--mute);margin:0}
+#homeMenu .hpatch{position:absolute;top:12px;right:0}
+#homeMenu .hver{margin-top:auto;color:var(--mute);font-size:.85rem;letter-spacing:.04em}
+#pnCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:left}
+#pnCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
+#pnCard h3{margin:6px 0 2px;font-size:1rem;color:var(--p1)}
+#pnCard h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+#pnCard ul{margin:0;padding-left:20px;color:var(--mute);line-height:1.55}
+#pnCard .pnx{align-self:center}
 #homeMenu .hbtns{display:grid;grid-template-columns:1fr;gap:16px;width:100%;max-width:560px}
 #homeMenu .hb{display:flex;flex-direction:column;gap:6px;align-items:center;padding:34px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:1.15rem}
 #homeMenu .hb small{color:var(--mute);font-weight:400;font-size:.8rem}
@@ -383,12 +391,14 @@ details p{color:var(--mute);margin:8px 0 0}
   </nav>
   <div id="netBar" hidden></div>
   <div id="homeMenu">
+    <button type="button" class="hpatch" id="homePatch">📝 Patch note</button>
     <h1>Devil <span>Games</span></h1>
     <p class="hsub">เลือกวิธีเล่น</p>
     <div class="hbtns">
       <button type="button" class="hb on" id="homeOnline">🌐 เล่นออนไลน์<small>เล่นกับเพื่อน สร้างห้องหรือเข้าห้องด้วยรหัส</small></button>
       <button type="button" class="hb" id="homeOffline">🖥️ เล่นออฟไลน์<small>เล่นกับคอมพิวเตอร์ หรือผลัดกันบนเครื่องนี้</small></button>
     </div>
+    <div class="hver" id="homeVer"></div>
   </div>
 
   <div class="view" id="viewLink">
@@ -568,6 +578,8 @@ details p{color:var(--mute);margin:8px 0 0}
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
+<div class="overlay" id="pnOv"><div id="pnCard"></div></div>
+
 <div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
 
 <div class="overlay" id="overlay"><div class="ovcard">
@@ -2609,6 +2621,36 @@ return { createGame };
     waitRoom = false;
     showMenu();
   });
+  /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
+  var APP_VERSION = '1.1.0';
+  var NOTES = [
+    { v: '1.1.0', d: '2026-12-19', items: [
+      'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม',
+      'Soul Link: บนจอกว้างแนวนอน กติกา ตั้งค่า และบันทึกอยู่ขวามือ ปรับจำนวนช่องขั้นต่ำต่อเส้นเชื่อมได้ และแผงตั้งค่าอ่านง่ายขึ้น',
+      'Poker Memory: รายการมือไพ่อยู่ซ้าย กติกาและตั้งค่าอยู่ขวา เพิ่มกติกาชนะด้วยแต้มเป้าหมาย (ปรับได้ 1-20) เล่นกับบอทได้แบบออฟไลน์ และมีหน้าต่างสรุปผลพร้อมไพ่ทุกรอบ',
+      'เกมกำแพง: ใช้ธีมมืดเหมือนเกมอื่น กระดานใหญ่ขึ้น และกติกาอยู่ขวามือ',
+      'Hit & Stay: เพิ่มแผงนับไพ่ในสำรับ แตะเพื่อขีดไพ่ที่ออกแล้ว มีตัวเลือกขีดอัตโนมัติและเปิด/ปิดแผง และเพิ่มการตั้งค่า (จำนวนคอมพิวเตอร์ ชิปเริ่มต้น ช่วงตัวเลขจำกัด ชิปเริ่มต้นรอบ เวลาต่อตา)'
+    ] },
+    { v: '1.0.0', d: '', items: ['เปิดตัว 4 เกม: Hit & Stay, เกมกำแพง, Soul Link, Poker Memory เล่นออนไลน์ได้ทุกเกมด้วยรหัสห้อง'] }
+  ];
+  $('homeVer').textContent = 'V' + APP_VERSION;
+  function showNotes() {
+    var c = $('pnCard'); c.textContent = '';
+    var t = document.createElement('h2'); t.textContent = 'Patch note'; c.appendChild(t);
+    NOTES.forEach(function (n) {
+      var h = document.createElement('h3'); h.textContent = 'V' + n.v;
+      if (n.d) { var sm = document.createElement('small'); sm.textContent = n.d; h.appendChild(sm); }
+      c.appendChild(h);
+      var ul = document.createElement('ul');
+      n.items.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+      c.appendChild(ul);
+    });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pnx'; b.textContent = 'ปิด';
+    b.onclick = function () { $('pnOv').classList.remove('show'); }; c.appendChild(b);
+    $('pnOv').classList.add('show');
+  }
+  $('homePatch').addEventListener('click', showNotes);
+  $('pnOv').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   if (!inRoomLink()) showMenu();   // ลิงก์เชิญหรือกลับเข้าห้องเดิมข้ามเมนูไปที่เกมเลย
 })();
 </script>

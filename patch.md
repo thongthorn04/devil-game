@@ -51,6 +51,10 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 - Settings (offline panel, and online room options validated by the server): number of computers (1-4, offline only), starting chips (5-200, default 30), minimum and maximum limit number (4-20, default 8 and 13), starting ante (1-10, default 1) and how often the ante increases (every N rounds, 0 = never, default 4). Defaults match the previous fixed values. Changing an offline setting starts a new match.
 - Also: show or hide the card counter panel, and auto-cross the cards visible on the table (your own cards and everyone's open cards). Online these are room options, so all players share the same rule, plus a per-turn time limit option (10-120 s, default 30). Auto-crossed cards count once even if you also tap the same value by hand.
 
+## 8. Version and patch note
+
+- The home menu has a Patch note button (top right) that opens a list of changes per version, and shows the version at the bottom. This release is V1.1.0; the state before these changes is V1.0.0. To release a new version, update `APP_VERSION` and the `NOTES` list at the end of `public/index.html`, and `version` in `package.json`.
+
 ## Files changed
 
 - `adapters/link.js`: new room option `minPath` (min 2, max 30, default 6). The game engine already supported it.
