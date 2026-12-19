@@ -63,10 +63,10 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:12px;
 summary{cursor:pointer;font-weight:700}
 details ol,details ul{margin:8px 0 0;padding-left:20px;color:var(--mute);line-height:1.5}
 details p{color:var(--mute);margin:8px 0 0}
-.set{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
 .set label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:.85rem}
-.set select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:110px}
-.set input{width:110px;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.set select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%;box-sizing:border-box}
+.set input{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 #log{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:.9rem;max-height:150px;overflow:auto}
 .overlay{position:fixed;inset:0;background:rgba(10,11,28,.8);display:none;place-items:center;padding:16px;z-index:5}
 .overlay.show{display:grid}
@@ -148,6 +148,15 @@ details p{color:var(--mute);margin:8px 0 0}
 .mc{background:#f4f1ff;color:#1b1e3b;border-radius:4px;padding:1px 4px;font-size:.75rem;font-weight:700}
 .mc.red{color:#d6334f}
 @media (max-width:860px){.pk-layout{grid-template-columns:minmax(0,1fr)}.pk-side{position:static}}
+.pk-info{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pk-layout>.pk-info{grid-column:1/-1}
+@media (min-width:1100px) and (orientation:landscape){
+  .wrap:has(#viewPoker:not([hidden])){max-width:1300px}
+  .pk-layout{grid-template-columns:270px minmax(0,1fr) minmax(280px,360px)}
+  .pk-layout>.pk-side{grid-column:1;grid-row:1}
+  .pk-layout>.pk-main{grid-column:2;grid-row:1}
+  .pk-layout>.pk-info{grid-column:3;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
 .ring{animation:pulse 1.4s infinite}
 @media (prefers-reduced-motion:reduce){.ring{animation:none}}
@@ -286,13 +295,33 @@ details p{color:var(--mute);margin:8px 0 0}
 .pkres .r b{min-width:5.5em}
 .pkres .r .hn{color:var(--p1);font-weight:700}
 #viewHit.online .timer{display:block}
+/* จอกว้างแนวนอน: Soul Link วางกติกา/ตั้งค่า/บันทึกไว้ทางขวา */
+.sl-main,.sl-side{display:contents}
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap:has(#viewLink:not([hidden])){max-width:1134px}
+  #viewLink{display:grid;grid-template-columns:minmax(0,700px) minmax(300px,420px);gap:14px;align-items:start}
+  .sl-main,.sl-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .sl-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+}
+/* ---------- เมนูหน้าแรก ---------- */
+#homeMenu{display:none;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:48px 0 24px}
+.home-on #homeMenu{display:flex}
+.home-on>header,.home-on>.tabs,.home-on>.view,.home-on>#netBar{display:none!important}
+#homeMenu h1{font-family:var(--display);font-size:2.6rem;margin:0}
+#homeMenu h1 span{color:var(--p1)}
+#homeMenu .hsub{color:var(--mute);margin:0}
+#homeMenu .hbtns{display:grid;grid-template-columns:1fr;gap:16px;width:100%;max-width:560px}
+#homeMenu .hb{display:flex;flex-direction:column;gap:6px;align-items:center;padding:34px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:1.15rem}
+#homeMenu .hb small{color:var(--mute);font-weight:400;font-size:.8rem}
+#homeMenu .hb.on{border-color:var(--p1);color:var(--p1)}
+#homeMenu .hb:hover{border-color:var(--p1)}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <header>
     <h1 id="gameTitle">Soul <span>Link</span></h1>
-    <div class="hdr-actions"><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
+    <div class="hdr-actions"><button id="homeBtn" type="button">☰ เมนู</button><button id="netBtn" type="button">🌐 ออนไลน์</button><button id="langBtn" type="button" aria-label="Language"></button><button id="newBtn" type="button" data-i18n="newGame"></button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button type="button" role="tab" id="tabLink" aria-selected="true">Soul Link</button>
@@ -301,9 +330,18 @@ details p{color:var(--mute);margin:8px 0 0}
     <button type="button" role="tab" id="tabHit" aria-selected="false">Hit &amp; Stay</button>
   </nav>
   <div id="netBar" hidden></div>
+  <div id="homeMenu">
+    <h1>Devil <span>Games</span></h1>
+    <p class="hsub">เลือกวิธีเล่น</p>
+    <div class="hbtns">
+      <button type="button" class="hb on" id="homeOnline">🌐 เล่นออนไลน์<small>เล่นกับเพื่อน สร้างห้องหรือเข้าห้องด้วยรหัส</small></button>
+      <button type="button" class="hb" id="homeOffline">🖥️ เล่นออฟไลน์<small>เล่นกับคอมพิวเตอร์ หรือผลัดกันบนเครื่องนี้</small></button>
+    </div>
+  </div>
 
   <div class="view" id="viewLink">
 
+  <div class="sl-main">
   <div class="players">
     <div class="pl p0" id="pl0"><b id="pl0n"></b><small id="pl0s"></small></div>
     <div class="pl p1" id="pl1"><b id="pl1n"></b><small id="pl1s"></small></div>
@@ -328,7 +366,9 @@ details p{color:var(--mute);margin:8px 0 0}
     <span id="count" style="color:var(--mute)"></span>
   </div>
   <div class="chips" id="chips" aria-label="Letter progress"></div>
+  </div>
 
+  <div class="sl-side">
   <details>
     <summary data-i18n="rulesT"></summary>
     <ol>
@@ -351,6 +391,7 @@ details p{color:var(--mute);margin:8px 0 0}
       <label><span data-i18n="setVerify"></span><input id="setVerify" type="number" min="5" value="300"></label>
       <label><span data-i18n="setSize"></span><input id="setSize" type="number" min="5" max="30" value="15"></label>
       <label><span data-i18n="setPairs"></span><input id="setPairs" type="number" min="1" max="26" value="13"></label>
+      <label><span data-i18n="setMinPath"></span><input id="setMinPath" type="number" min="2" max="30" value="6"></label>
       <label><span data-i18n="setMode"></span><select id="setMode"><option value="bot" data-i18n="optBot"></option><option value="human" data-i18n="optHuman"></option></select></label>
       <label><span data-i18n="setLevel"></span><select id="setLevel"><option value="0" data-i18n="optEasy"></option><option value="1" data-i18n="optHard"></option></select></label>
     </div>
@@ -360,6 +401,7 @@ details p{color:var(--mute);margin:8px 0 0}
     <summary data-i18n="logT"></summary>
     <ul id="log"></ul>
   </details>
+  </div>
   </div>
 
   <div class="view" id="viewHit" hidden>
@@ -425,8 +467,7 @@ details p{color:var(--mute);margin:8px 0 0}
       <div class="pk-label" data-i18n="pkHandsT"></div>
       <ol class="pk-ref" id="pkRef"></ol>
     </aside>
-    </div>
-
+    <div class="pk-info">
     <details>
       <summary data-i18n="pkRulesT"></summary>
       <ol>
@@ -442,9 +483,15 @@ details p{color:var(--mute);margin:8px 0 0}
       <summary data-i18n="setT"></summary>
       <div class="set">
         <label><span data-i18n="pkSetTime"></span><input id="pkSetTime" type="number" min="5" max="300" value="30"></label>
+        <label><span data-i18n="pkSetTarget"></span><input id="pkSetTarget" type="number" min="1" max="20" value="5"></label>
+        <label><span data-i18n="pkSetBots"></span><input id="pkSetBots" type="number" min="1" max="5" value="2"></label>
+        <label><span data-i18n="pkSetLevel"></span><select id="pkSetLevel"><option value="0" data-i18n="pkLvE"></option><option value="1" data-i18n="pkLvH"></option></select></label>
       </div>
       <p data-i18n="pkSetNote"></p>
     </details>
+    </div>
+    </div>
+
   </div>
 </div>
 
@@ -751,7 +798,7 @@ en:{
  r7:function(){return "Placing takes "+fmtTime(cfg.place,false)+" and verifying takes "+fmtTime(cfg.verify,false)+".";},
  rNote:"Paths move up, down, left and right through free cells and cannot pass through other letters. Drag from a letter to draw. Dragging onto another path cuts it. Columns are lettered and rows are numbered like a spreadsheet, so C7 is column C, row 7.",
  rAssume:"Prototype assumptions: running out of placement time loses the turn's player, and after the last point the next player must challenge.",
- setPlace:"Place time (s)",setVerify:"Verify time (s)",setSize:"Board size",setPairs:"Letter pairs (1-26)",setNote:"Applies on the next New game. Board size 5 to 30. Each letter pair adds 2 points.",
+ setPlace:"Place time (s)",setVerify:"Verify time (s)",setSize:"Board size",setPairs:"Letter pairs (1-26)",setMinPath:"Min cells per link (2-30)",setNote:"Applies on the next New game. Board size 5 to 30. Each letter pair adds 2 points.",
  setMode:"Opponent",optBot:"Computer",optHuman:"2 players",setLevel:"Computer level",optEasy:"Easy",optHard:"Hard",botName:"Computer",mBot:function(a){return a.p+" is thinking…";},
  rBot:"Against the computer you are Player 1 and move first. The computer places points, may challenge you, and when challenged it tries to link every pair itself, giving up if it cannot. Change the opponent in Settings, then press New game.",
  langBtn:"ภาษาไทย",
@@ -798,7 +845,8 @@ en:{
  pkR4:"Pick exactly 2 of the 16 face-down cards. Your hand is the best five-card poker hand from those 2 cards and the 5 community cards.",
  pkR5:"Everything is then revealed and your hand is compared with the best hand the 16 cards could have made.",
  pkRank:"Hand order from highest: Royal Flush, Straight Flush, Four of a Kind, Full House, Flush, Straight, Three of a Kind, Two Pair, One Pair, High Card. An ace counts high or low in a straight (A-2-3-4-5).",
- pkSetTime:"Memorize time (s)",pkSetNote:"Applies on the next deal.",
+ pkSetTime:"Memorize time (s)",pkSetNote:"Time, target and bot level apply on the next deal; the number of bots applies when a new match starts.",pkSetTarget:"Target score (1-20)",pkSetBots:"Bots (1-5)",pkSetLevel:"Bot level",pkLvE:"Easy",pkLvH:"Hard",
+ pkTargetN:function(a){return "Target "+a.n+" pts";},pkRoundN:function(a){return "Round "+a.n;},pkYouN:"You",pkBotN:function(a){return "Bot "+a.n;},pkPts:function(a){return a.n+" pts";},pkMatchWin:function(a){return "🏆 Match over! Winner: "+a.names;},pkNewMatch:"New match",pkRowPick:function(a){return "picked "+a.pos;},pkRowNone:"no hand",
  pkHandsT:"Poker hands, high to low",pkTagYou:"You",pkTagBest:"Best",pkTagTable:"On table",
  hn0:"High Card",hn1:"One Pair",hn2:"Two Pair",hn3:"Three of a Kind",hn4:"Straight",hn5:"Flush",hn6:"Full House",hn7:"Four of a Kind",hn8:"Straight Flush",hn9:"Royal Flush",
  boardLabel:"Soul Link board"
@@ -815,7 +863,7 @@ th:{
  r7:function(){return "ช่วงวางมีเวลา "+fmtTime(cfg.place,true)+" ช่วงพิสูจน์มีเวลา "+fmtTime(cfg.verify,true);},
  rNote:"เส้นเดินได้ขึ้น ลง ซ้าย ขวา ผ่านช่องว่างเท่านั้น และผ่านตัวอักษรอื่นไม่ได้ ลากจากตัวอักษรเพื่อวาดเส้น ถ้าลากไปทับเส้นอื่นจะตัดเส้นนั้น คอลัมน์เป็นตัวอักษรและแถวเป็นตัวเลขเหมือน Excel เช่น C7 คือคอลัมน์ C แถว 7",
  rAssume:"ข้อสมมติของเวอร์ชันทดลอง: หมดเวลาในช่วงวาง ผู้เล่นเทิร์นนั้นแพ้ และเมื่อวางจุดสุดท้ายแล้ว ผู้เล่นคนถัดไปต้องท้าทาย",
- setPlace:"เวลาช่วงวาง (วินาที)",setVerify:"เวลาช่วงพิสูจน์ (วินาที)",setSize:"ขนาดกระดาน",setPairs:"จำนวนคู่ตัวอักษร (1-26)",setNote:"มีผลเมื่อเริ่มเกมใหม่ ขนาดกระดาน 5 ถึง 30 แต่ละคู่ตัวอักษรเพิ่ม 2 จุด",
+ setPlace:"เวลาช่วงวาง (วินาที)",setVerify:"เวลาช่วงพิสูจน์ (วินาที)",setSize:"ขนาดกระดาน",setPairs:"จำนวนคู่ตัวอักษร (1-26)",setMinPath:"ช่องขั้นต่ำต่อเส้นเชื่อม (2-30)",setNote:"มีผลเมื่อเริ่มเกมใหม่ ขนาดกระดาน 5 ถึง 30 แต่ละคู่ตัวอักษรเพิ่ม 2 จุด",
  setMode:"คู่แข่ง",optBot:"คอมพิวเตอร์",optHuman:"2 ผู้เล่น",setLevel:"ระดับคอมพิวเตอร์",optEasy:"ง่าย",optHard:"ยาก",botName:"คอมพิวเตอร์",mBot:function(a){return a.p+" กำลังคิด…";},
  rBot:"เมื่อเล่นกับคอมพิวเตอร์ คุณเป็นผู้เล่น 1 และเดินก่อน คอมพิวเตอร์จะวางจุด ท้าทายคุณได้ และเมื่อถูกท้าทายจะพยายามเชื่อมทุกคู่เอง ถ้าทำไม่ได้ก็ยอมแพ้ เปลี่ยนคู่แข่งได้ในตั้งค่า แล้วกดเริ่มเกมใหม่",
  langBtn:"English",
@@ -862,7 +910,8 @@ th:{
  pkR4:"เลือกไพ่ที่คว่ำอยู่ 2 ใบจาก 16 ใบ ไพ่ของคุณคือชุดโป๊กเกอร์ 5 ใบที่ดีที่สุดจาก 2 ใบนั้นรวมกับไพ่กลาง 5 ใบ",
  pkR5:"จากนั้นเปิดไพ่ทั้งหมดและเทียบไพ่ของคุณกับไพ่ที่ดีที่สุดที่ 16 ใบนี้ทำได้",
  pkRank:"ลำดับไพ่จากสูงไปต่ำ: รอยัลฟลัช, สเตรทฟลัช, โฟร์การ์ด, ฟูลเฮาส์, ฟลัช, สเตรท, สามใบเหมือน, สองคู่, หนึ่งคู่, ไพ่สูง ไพ่เอซนับเป็นตัวสูงหรือตัวต่ำก็ได้ในสเตรท (A-2-3-4-5)",
- pkSetTime:"เวลาจำไพ่ (วินาที)",pkSetNote:"มีผลเมื่อแจกไพ่รอบถัดไป",
+ pkSetTime:"เวลาจำไพ่ (วินาที)",pkSetNote:"เวลา แต้มเป้าหมาย และระดับบอทมีผลเมื่อแจกรอบถัดไป ส่วนจำนวนบอทมีผลเมื่อเริ่มแมตช์ใหม่",pkSetTarget:"แต้มเป้าหมาย (1-20)",pkSetBots:"จำนวนบอท (1-5)",pkSetLevel:"ระดับบอท",pkLvE:"ง่าย",pkLvH:"ยาก",
+ pkTargetN:function(a){return "เป้าหมาย "+a.n+" แต้ม";},pkRoundN:function(a){return "รอบที่ "+a.n;},pkYouN:"คุณ",pkBotN:function(a){return "บอท "+a.n;},pkPts:function(a){return a.n+" แต้ม";},pkMatchWin:function(a){return "🏆 จบเกม! ผู้ชนะ: "+a.names;},pkNewMatch:"เริ่มแมตช์ใหม่",pkRowPick:function(a){return "เลือก "+a.pos;},pkRowNone:"ไม่ได้เลือก",
  pkHandsT:"ลำดับไพ่โป๊กเกอร์ สูงไปต่ำ",pkTagYou:"คุณ",pkTagBest:"ดีที่สุด",pkTagTable:"บนโต๊ะ",
  hn0:"ไพ่สูง",hn1:"หนึ่งคู่",hn2:"สองคู่",hn3:"สามใบเหมือน",hn4:"สเตรท",hn5:"ฟลัช",hn6:"ฟูลเฮาส์",hn7:"โฟร์การ์ด",hn8:"สเตรทฟลัช",hn9:"รอยัลฟลัช",
  boardLabel:"กระดาน Soul Link"
@@ -1315,6 +1364,8 @@ function applySettings(){
   cfg.size=clampInt($("setSize").value,5,30,cfg.size);
   var maxPairs=Math.min(26,Math.floor(cfg.size*cfg.size/4));
   cfg.pairs=clampInt($("setPairs").value,1,maxPairs,cfg.pairs);
+  cfg.minPath=clampInt($("setMinPath").value,2,30,cfg.minPath);
+  $("setMinPath").value=cfg.minPath;
   $("setPlace").value=cfg.place;$("setVerify").value=cfg.verify;$("setSize").value=cfg.size;$("setPairs").value=cfg.pairs;
   MODE=$("setMode").value==="human"?"human":"bot";BOT_LEVEL=$("setLevel").value==="1"?1:0;
   setupLetters();
@@ -1468,7 +1519,7 @@ function pkRender(){
     else cm+='<div class="card empty"></div>';
   }
   $("pkCom").innerHTML=cm;
-  $("pkDeal").textContent=t(ph==="idle"?"pkDeal":"pkAgain");
+  $("pkDeal").textContent=t(ph==="idle"?"pkDeal":(PK.off&&PK.off.over?"pkNewMatch":"pkAgain"));
   $("pkReady").hidden=ph!=="memorize";
   $("pkConfirm").hidden=ph!=="pick";$("pkConfirm").disabled=PK.sel.length!==2;
   $("pkPicked").textContent=ph==="pick"?t("pkPicked",{n:PK.sel.length}):"";
@@ -1483,8 +1534,9 @@ function pkRender(){
       +'<p class="verdict">'+t(cmp===0?"pkPerfect":"pkNot")+'</p>'
       +'<p class="legend">'+t("pkLegend")+'</p>';
     if(ONP)rp.appendChild(pkNetResult());
+    else if(PK.off&&PK.off.rows)rp.appendChild(pkOffResult());
   }
-  if(ONP)pkNetBar();
+  if(ONP)pkNetBar();else if(PK.off)pkOffBar();else $("pkNet").hidden=true;
   pkClock();
 }
 function pkClock(){
@@ -1504,10 +1556,25 @@ function pkTick(){
   pkClock();
   if(PK.deadline-Date.now()<=0)startPick();
 }
+function pkInt(id,lo,hi,def){
+  var n=parseInt($(id).value,10);n=isNaN(n)?def:Math.max(lo,Math.min(hi,n));$(id).value=n;return n;
+}
+function pkBotPick(){
+  var a,b;
+  if(!PK.level){a=Math.floor(Math.random()*16);do b=Math.floor(Math.random()*16);while(b===a);return [a,b];}
+  var all=[];
+  for(var i=0;i<16;i++)for(var j=i+1;j<16;j++)all.push({i:i,j:j,h:best7(PK.com.concat([PK.mem[i],PK.mem[j]]))});
+  all.sort(function(x,y){return cmpScore(y.h.score,x.h.score);});
+  var k=Math.random()<0.5?0:Math.floor(Math.random()*Math.min(40,all.length));
+  return [all[k].i,all[k].j];
+}
 function pkDeal(){
   if(ONP){if(ONP.host&&PK.phase==="result")NET.send({t:"next"});return;}
   var v=parseInt($("pkSetTime").value,10);
   PK.secs=isNaN(v)?30:Math.max(5,Math.min(300,v));$("pkSetTime").value=PK.secs;
+  PK.target=pkInt("pkSetTarget",1,20,5);PK.level=$("pkSetLevel").value==="1"?1:0;
+  if(!PK.off||PK.off.over){var nb=pkInt("pkSetBots",1,5,2);PK.off={scores:Array(nb+1).fill(0),round:0,over:false,winners:[],rows:null};}
+  PK.off.round++;PK.off.rows=null;
   var d=newDeck();
   PK.mem=d.slice(0,16);PK.com=d.slice(16,21);PK.sel=[];PK.res=null;PK.pausedAt=0;
   PK.phase="memorize";PK.total=PK.secs*1000;PK.deadline=Date.now()+PK.total;
@@ -1529,6 +1596,16 @@ function pkConfirm(){
   if(PK.phase!=="pick"||PK.sel.length!==2)return;
   if(ONP){if(!ONP.confirmed&&ONP.you>=0)NET.send({t:"act",a:"confirm",i:PK.sel[0],j:PK.sel[1]});return;}
   PK.res={mine:best7(PK.com.concat(PK.sel.map(function(i){return PK.mem[i];}))),best:bestPossible()};
+  var O=PK.off,rows=[{name:t("pkYouN"),picks:PK.sel.slice().sort(function(a,b){return a-b;}),hand:PK.res.mine}];
+  for(var b=1;b<O.scores.length;b++){
+    var bp=pkBotPick().sort(function(x,y){return x-y;});
+    rows.push({name:t("pkBotN",{n:b})+" 🤖",picks:bp,hand:best7(PK.com.concat([PK.mem[bp[0]],PK.mem[bp[1]]]))});
+  }
+  var top=rows[0].hand.score;rows.forEach(function(r){if(cmpScore(r.hand.score,top)>0)top=r.hand.score;});
+  rows.forEach(function(r,i){r.win=cmpScore(r.hand.score,top)===0;if(r.win)O.scores[i]++;});
+  O.rows=rows;
+  var mx=Math.max.apply(null,O.scores);
+  if(mx>=PK.target){O.over=true;O.winners=[];O.scores.forEach(function(v,i){if(v===mx)O.winners.push(rows[i].name);});}
   PK.phase="result";pkRender();
 }
 /* ---------- ออนไลน์: Poker Memory ---------- */
@@ -1561,10 +1638,37 @@ function pkNetUi(){
   $("pkPicked").textContent=ph==="pick"&&!ONP.confirmed&&ONP.you>=0?t("pkPicked",{n:PK.sel.length}):"";
   if(ph==="result"&&PK.noHand)$("pkMsg").textContent=ONP.you<0?"ผลของรอบนี้":"หมดเวลา คุณไม่ได้เลือกไพ่ในรอบนี้";
   if(ONP.you<0&&ph!=="result")$("pkMsg").textContent="คุณกำลังดูอยู่";
+  if(ph==="result"&&ONP.v.matchOver){
+    $("pkDeal").hidden=true;
+    $("pkMsg").textContent=t("pkMatchWin",{names:ONP.v.matchWinners.map(function(i){return ONP.names[i];}).join(", ")});
+  }
+}
+function pkOffBar(){
+  var b=$("pkNet"),O=PK.off;b.hidden=false;b.textContent="";
+  b.appendChild(pkEl("span","rd",t("pkRoundN",{n:O.round})+" \u00b7 "+t("pkTargetN",{n:PK.target})));
+  O.scores.forEach(function(sc,i){
+    var s=pkEl("span","pl"+(i===0?" me":""));
+    s.appendChild(pkEl("span",null,i===0?t("pkYouN"):t("pkBotN",{n:i})+" 🤖"));
+    s.appendChild(pkEl("span","sc",t("pkPts",{n:sc})));
+    b.appendChild(s);
+  });
+}
+function pkOffResult(){
+  var O=PK.off,box=pkEl("div","pkres");
+  O.rows.forEach(function(p){
+    var row=pkEl("div","r"+(p.win?" win":""));
+    row.appendChild(pkEl("b",null,(p.win?"🏆 ":"")+p.name));
+    row.appendChild(pkEl("span","hn",handName(p.hand.score)));
+    row.appendChild(pkEl("span",null,cardsText(p.hand.cards)));
+    row.appendChild(pkEl("span","mute",t("pkRowPick",{pos:p.picks.map(posOf).join(" + ")})));
+    box.appendChild(row);
+  });
+  if(O.over)box.appendChild(pkEl("p","verdict",t("pkMatchWin",{names:O.winners.join(", ")})));
+  return box;
 }
 function pkNetBar(){
   var b=$("pkNet"),v=ONP.v;b.hidden=false;b.textContent="";
-  b.appendChild(pkEl("span","rd","รอบที่ "+v.round));
+  b.appendChild(pkEl("span","rd","รอบที่ "+v.round+(v.target?" \u00b7 "+t("pkTargetN",{n:v.target}):"")));
   ONP.names.forEach(function(nm,i){
     var s=pkEl("span","pl"+(i===ONP.you?" me":""));
     s.appendChild(pkEl("span",null,nm+(v.seatBots&&v.seatBots[i]?" 🤖":"")));
@@ -1588,6 +1692,7 @@ function pkNetResult(){
     }else row.appendChild(pkEl("span","mute","ไม่ได้เลือก"));
     box.appendChild(row);
   });
+  if(v.matchOver)box.appendChild(pkEl("p","verdict",t("pkMatchWin",{names:v.matchWinners.map(function(i){return ONP.names[i];}).join(", ")})));
   return box;
 }
 (window.NETREG=window.NETREG||{}).poker={
@@ -2109,8 +2214,8 @@ return { createGame };
   var OPTS = {
     hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }],
     wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }],
-    link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }],
-    poker: [{ k: 'secs', label: 'เวลาจำ (วินาที)', num: [5, 120] }, { k: 'pick', label: 'เวลาเลือก (วินาที)', num: [10, 120] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }],
+    link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }, { k: 'minPath', label: 'ช่องขั้นต่ำต่อเส้น', num: [2, 30] }],
+    poker: [{ k: 'secs', label: 'เวลาจำ (วินาที)', num: [5, 120] }, { k: 'pick', label: 'เวลาเลือก (วินาที)', num: [10, 120] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'target', label: 'แต้มเป้าหมาย', num: [1, 20] }],
   };
   var ws = null, room = null, playing = '', ctx = { name: '', code: '', token: '', server: '' };
   var retry = 0, retryTimer = 0, msgText = '', wantOpen = false, closing = false, form = { game: 'hit', code: '' };
@@ -2304,6 +2409,36 @@ return { createGame };
   else if (ctx.code && location.protocol !== 'file:') { connect(function () { send({ t: 'join', code: ctx.code, token: ctx.token, name: ctx.name || 'ผู้เล่น' }); }); }
 })();
 
+</script>
+<script>
+/* ========== เมนูหน้าแรก: ออนไลน์ / ออฟไลน์ ========== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var wrap = $('wrap');
+  function inRoomLink() {
+    try { if (new URLSearchParams(location.search).get('r')) return true; } catch (e) {}
+    try { var sv = JSON.parse(sessionStorage.getItem('dg-room') || 'null'); if (sv && sv.code) return true; } catch (e) {}
+    return false;
+  }
+  function showMenu() { wrap.classList.add('home-on'); document.title = 'Devil Games'; }
+  var waitRoom = false;
+  function hideMenu() { waitRoom = false; wrap.classList.remove('home-on'); }
+  $('homeOffline').addEventListener('click', hideMenu);
+  // ออนไลน์: เมนูอยู่ต่อจนกว่าจะเข้าห้องสำเร็จ (ปิดแผงเฉยๆ ก็ยังอยู่ที่เมนู)
+  $('homeOnline').addEventListener('click', function () { waitRoom = true; $('netBtn').click(); });
+  new MutationObserver(function () { if (waitRoom && !$('netBar').hidden) hideMenu(); })
+    .observe($('netBar'), { attributes: true, attributeFilter: ['hidden'] });
+  $('homeBtn').addEventListener('click', function () {
+    if (window.NET && window.NET.room) {
+      if (!window.confirm('ออกจากห้องและกลับเมนูหลัก?')) return;
+      window.NET.send({ t: 'leave' });
+    }
+    waitRoom = false;
+    showMenu();
+  });
+  if (!inRoomLink()) showMenu();   // ลิงก์เชิญหรือกลับเข้าห้องเดิมข้ามเมนูไปที่เกมเลย
+})();
 </script>
 </body>
 </html>

@@ -160,6 +160,19 @@ async function testPoker() {
   b.send({ t: 'next' }); await sleep(60); ok(a.last.g.phase === 'result', 'poker: only host can deal next');
   a.send({ t: 'again' }); await sleep(80); ok(a.last.status === 'lobby', 'poker: host ends match -> lobby');
   [a, b, c3].forEach(c => c.ws.close());
+  // target score: first to reach it wins the match, no more rounds
+  const [h, j] = await room(2, 'poker', { secs: 5, pick: 10, target: 1 });
+  h.send({ t: 'start' }); await sleep(100);
+  ok(h.last.g.target === 1 && h.last.g.matchOver === false, 'poker: target exposed, match not over before a result');
+  [h, j].forEach(c => c.send({ t: 'act', a: 'ready' })); await sleep(120);
+  h.send({ t: 'act', a: 'confirm', i: 0, j: 1 }); j.send({ t: 'act', a: 'confirm', i: 2, j: 3 }); await sleep(150);
+  ok(h.last.g.phase === 'result' && h.last.g.matchOver === true && h.last.g.matchWinners.length >= 1, 'poker: reaching the target ends the match');
+  const rr = h.last.g.round; h.send({ t: 'next' }); await sleep(100);
+  ok(h.last.g.round === rr && h.last.g.phase === 'result', 'poker: no next round after match over');
+  ok(!(await until(() => h.last.g.round !== rr, 1500)), 'poker: no auto-deal after match over');
+  let bad = false; try { const [q] = await room(2, 'poker', { target: 99 }); bad = !!(q && q.last && q.last.opts && q.last.opts.target === 99); } catch (e) {}
+  ok(!bad, 'poker: out-of-range target rejected');
+  [h, j].forEach(c => c.ws.close());
 }
 
 (async () => {

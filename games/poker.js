@@ -59,7 +59,7 @@ function createPoker(n, opt) {
   opt = opt || {};
   const S = {
     n, phase: 'idle', round: 0, mem: [], com: [], picks: Array(n).fill(null), ready: Array(n).fill(false),
-    scores: Array(n).fill(0), res: null, memMs: (opt.secs || 30) * 1000, pickMs: (opt.pick || 30) * 1000, end: 0,
+    scores: Array(n).fill(0), res: null, target: Math.max(1, Math.min(20, +opt.target || 5)), matchOver: false, matchWinners: [], memMs: (opt.secs || 30) * 1000, pickMs: (opt.pick || 30) * 1000, end: 0,
   };
   function deal(now) {
     const d = newDeck();
@@ -89,6 +89,8 @@ function createPoker(n, opt) {
     for (const p of players) if (p.hand && (!top || cmpScore(p.hand.score, top) > 0)) top = p.hand.score;
     const winners = top ? players.filter(p => p.hand && cmpScore(p.hand.score, top) === 0).map(p => p.seat) : [];
     winners.forEach(w => { S.scores[w]++; });
+    const top2 = Math.max.apply(null, S.scores);
+    if (top2 >= S.target) { S.matchOver = true; S.matchWinners = S.scores.map((v, i) => v === top2 ? i : -1).filter(i => i >= 0); }
     S.res = { players, best, winners }; S.phase = 'result'; return true;
   }
   // มุมมองรายคน: ไพ่คว่ำเปิดเผยเฉพาะช่วงจำ (ทุกคนเห็นเหมือนกัน) และตอนสรุปผล
@@ -98,7 +100,7 @@ function createPoker(n, opt) {
       total: S.phase === 'mem' ? S.memMs : S.phase === 'pick' ? S.pickMs : 0,
       mem: S.phase === 'mem' || S.phase === 'result' ? S.mem : null,
       com: S.phase === 'pick' || S.phase === 'result' ? S.com : null,
-      conf: S.picks.map(p => !!p), ready: S.ready.slice(),
+      target: S.target, matchOver: S.matchOver, matchWinners: S.matchWinners.slice(), conf: S.picks.map(p => !!p), ready: S.ready.slice(),
       mine: me >= 0 && S.picks[me] ? S.picks[me] : null, res: null,
     };
     if (S.phase === 'result') v.res = S.res;
