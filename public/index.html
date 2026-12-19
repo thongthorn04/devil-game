@@ -1467,6 +1467,17 @@ $("ovBtn").addEventListener("click",function(){if(ON){if(ON.host)NET.send({t:"ag
 
 /* ---------- views ---------- */
 var VIEW="link";
+/* หน้าเมนูหลักเปิดอยู่: หยุดนาฬิกาของเกมออฟไลน์ที่ค้างอยู่ข้างหลัง แล้วเดินต่อเมื่อเข้าเกม */
+function menuPause(on){
+  var now=Date.now();
+  if(on){
+    if(VIEW==="link"&&G&&!ON&&!G.pausedAt&&(G.phase==="place"||G.phase==="verify"))G.pausedAt=now;
+    if(VIEW==="poker"&&!ONP&&PK.phase==="memorize"&&!PK.pausedAt)PK.pausedAt=now;
+  }else{
+    if(G&&G.pausedAt){G.deadline+=now-G.pausedAt;G.pausedAt=0;}
+    if(PK.pausedAt){PK.deadline+=now-PK.pausedAt;PK.pausedAt=0;}
+  }
+}
 function setView(v){
   if(v===VIEW)return;
   var now=Date.now();
@@ -1837,7 +1848,7 @@ $("pkGrid").addEventListener("click",function(e){
   if(b)pkSelect(parseInt(b.getAttribute("data-i"),10));
 });
 
-window.SoulLink={poker:{PK:PK,deal:pkDeal,ready:startPick,pick:pkSelect,confirm:pkConfirm,eval5:eval5,best7:best7,setView:setView},
+window.SoulLink={menuPause:menuPause,poker:{PK:PK,deal:pkDeal,ready:startPick,pick:pkSelect,confirm:pkConfirm,eval5:eval5,best7:best7,setView:setView},
   setLang:function(l){LANG=l;applyLang();},newGame:newGame,placeAt:placeAt,challenge:challenge,startDraw:startDraw,dragTo:dragTo,
   checkWin:checkWin,applySettings:applySettings,giveUp:giveUp,timeout:timeout,render:render,cfg:cfg,
   bot:{solve:solveBoard,act:botAct,turn:botTurn,place:botPlaceOne},
@@ -2605,9 +2616,9 @@ return { createGame };
     try { var sv = JSON.parse(sessionStorage.getItem('dg-room') || 'null'); if (sv && sv.code) return true; } catch (e) {}
     return false;
   }
-  function showMenu() { wrap.classList.add('home-on'); document.title = 'Devil Games'; }
+  function showMenu() { wrap.classList.add('home-on'); document.title = 'Devil Games'; if (window.SoulLink) window.SoulLink.menuPause(true); }
   var waitRoom = false;
-  function hideMenu() { waitRoom = false; wrap.classList.remove('home-on'); }
+  function hideMenu() { waitRoom = false; wrap.classList.remove('home-on'); if (window.SoulLink) window.SoulLink.menuPause(false); }
   $('homeOffline').addEventListener('click', hideMenu);
   // ออนไลน์: เมนูอยู่ต่อจนกว่าจะเข้าห้องสำเร็จ (ปิดแผงเฉยๆ ก็ยังอยู่ที่เมนู)
   $('homeOnline').addEventListener('click', function () { waitRoom = true; $('netBtn').click(); });
@@ -2622,8 +2633,9 @@ return { createGame };
     showMenu();
   });
   /* เวอร์ชันและบันทึกการแก้ไข (Patch note): แก้ที่ APP_VERSION และ NOTES เท่านั้น */
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.1.1';
   var NOTES = [
+    { v: '1.1.1', d: '2026-12-19', items: ['แก้บั๊ก: นาฬิกาของเกมออฟไลน์ไม่เดินแล้วเมื่อค้างอยู่ที่หน้าเมนู (ก่อนหน้านี้หมดเวลาอยู่ข้างหลังเมนู แล้วขึ้นหน้าต่าง "Computer wins" ทับหน้าเมนู)'] },
     { v: '1.1.0', d: '2026-12-19', items: [
       'หน้าเมนูเริ่มต้น: เลือกเล่นออนไลน์หรือออฟไลน์ก่อนเข้าเกม',
       'Soul Link: บนจอกว้างแนวนอน กติกา ตั้งค่า และบันทึกอยู่ขวามือ ปรับจำนวนช่องขั้นต่ำต่อเส้นเชื่อมได้ และแผงตั้งค่าอ่านง่ายขึ้น',
