@@ -6,7 +6,11 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 
 function createGame(names, bots, opt) {
   opt = opt || {};
-  const NS = names.length, START = opt.chips || 30, LVL = opt.level === 1 ? 1 : 0;
+  const NS = names.length, LVL = opt.level === 1 ? 1 : 0;
+  const ci = (v, lo, hi, d) => { v = Math.floor(+v); return v >= lo && v <= hi ? v : d; };
+  const START = ci(opt.chips, 5, 200, 30), ANTE0 = ci(opt.ante, 1, 10, 1), ANTE_EVERY = ci(opt.anteEvery, 0, 20, 4);
+  let LMIN = ci(opt.limitMin, 4, 20, 8), LMAX = ci(opt.limitMax, 4, 20, 13);
+  if (LMIN > LMAX) { const t = LMIN; LMIN = LMAX; LMAX = t; }
   const rnd = opt.rand || Math.random;
   const H = {
     deck: [], seats: names.map((n, i) => ({ name: n, bot: !!bots[i], c: [], stay: false, bust: false, chips: START, out: false, played: false, folded: false, paid: 0, pickedDone: false })),
@@ -25,7 +29,7 @@ function createGame(names, bots, opt) {
 
   function newRound() {
     H.seats.forEach(s => { if (s.chips <= 0) s.out = true; });
-    H.round++; H.ante = 1 + Math.floor((H.round - 1) / 4); H.limit = 8 + Math.floor(rnd() * 6);
+    H.round++; H.ante = ANTE0 + (ANTE_EVERY ? Math.floor((H.round - 1) / ANTE_EVERY) : 0); H.limit = LMIN + Math.floor(rnd() * (LMAX - LMIN + 1));
     H.deck = newDeck(); H.result = null; H.phase = 'pick'; H.bet = null;
     H.leader = nextIn(H.leader < 0 ? NS - 1 : H.leader, s => !s.out);
     H.seats.forEach(s => {

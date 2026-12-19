@@ -6,11 +6,11 @@ const OFFLINE_MS = +process.env.OFFLINE_MS || 3000; // คนที่หลุ�
 const BOT_MS = +process.env.BOT_MS || 900;
 const NEXT_MS = +process.env.NEXT_MS || 8000;       // เปิดไพ่ค้างไว้ก่อนเริ่มรอบถัดไป
 
-const meta = { id: 'hit', title: 'Hit & Stay', min: 2, max: 5, bots: true, opts: { level: { enum: [0, 1], def: 0 } } };
+const meta = { id: 'hit', title: 'Hit & Stay', min: 2, max: 5, bots: true, opts: { level: { enum: [0, 1], def: 0 }, chips: { min: 5, max: 200, def: 30 }, limitMin: { min: 4, max: 20, def: 8 }, limitMax: { min: 4, max: 20, def: 13 }, ante: { min: 1, max: 10, def: 1 }, anteEvery: { min: 0, max: 20, def: 4 } } };
 const humansOnline = room => room.seats.some(s => !s.bot && s.ws);
 
 function start(room) {
-  room.game = createGame(room.seats.map(s => s.name), room.seats.map(s => !!s.bot), { level: room.opts.level });
+  room.game = createGame(room.seats.map(s => s.name), room.seats.map(s => !!s.bot), { level: room.opts.level, chips: room.opts.chips, limitMin: room.opts.limitMin, limitMax: room.opts.limitMax, ante: room.opts.ante, anteEvery: room.opts.anteEvery });
   room.turnKey = ''; room.dl = 0; room.nextAt = 0; room.botAt = 0;
 }
 function view(room, you, now) {

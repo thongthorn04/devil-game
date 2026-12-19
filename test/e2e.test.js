@@ -175,6 +175,16 @@ async function testPoker() {
   [h, j].forEach(c => c.ws.close());
 }
 
+async function testHitOpts() {
+  console.log('--- Hit & Stay options');
+  const [a, b] = await room(2, 'hit', { chips: 50, limitMin: 10, limitMax: 10, ante: 2, anteEvery: 0 });
+  a.send({ t: 'start' }); await sleep(120);
+  const g = a.last.g;
+  ok(g.limit === 10 && g.ante === 2, 'hit opts: fixed limit and ante applied');
+  ok(g.seats[0].chips === 48 && g.seats[1].chips === 48, 'hit opts: starting chips applied (50 minus ante 2)');
+  [a, b].forEach(c => c.ws.close());
+}
+
 (async () => {
   await new Promise(r => server.listening ? r() : server.on('listening', r));
   PORT = server.address().port;
@@ -185,7 +195,7 @@ async function testPoker() {
   xs.send({ t: 'opt', k: 'level', v: 7 }); await sleep(30); ok(xs.last.opts.level === 0, 'invalid option ignored');
   xs.send({ t: 'opt', k: 'level', v: 1 }); await sleep(30); ok(xs.last.opts.level === 1, 'host can change option');
   xs.ws.close();
-  await testHit(); await testWall(); await testLink(); await testPoker();
+  await testHit(); await testWall(); await testLink(); await testPoker(); await testHitOpts();
   await sleep(300);
   console.log('rooms left: ' + rooms.size);
   console.log(fail ? 'FAILED ' + fail : 'ALL PASSED'); process.exit(fail ? 1 : 0);

@@ -272,6 +272,8 @@ details p{color:var(--mute);margin:8px 0 0}
   .hs-deck{order:0;grid-column:1;grid-row:1;position:sticky;top:12px}
   .hs-layout>.hsrules{order:0;grid-column:3;grid-row:1;margin-top:0;position:sticky;top:12px}
 }
+#viewHit .hsset{margin-bottom:10px;font-size:.9rem}
+#viewHit .hsset p{color:var(--mute);margin:8px 0 0}
 #viewHit .hsrules{margin-top:10px;color:var(--mute);font-size:.9rem;line-height:1.6}
 @media(max-width:560px){#viewHit .tablewrap{aspect-ratio:.72/1;max-height:none}#viewHit .center{width:46%;top:47%}#viewHit .center>.mute{display:none}#viewHit .pc{width:24px;font-size:.8rem}#viewHit .me .pc{width:34px;font-size:1rem}#viewHit .seat{width:36%}#viewHit .plate .n{max-width:80px}#viewHit .info{min-width:60px;padding:3px 8px}#viewHit .rail{inset:6% 2% 6% 2%}#viewHit .felt{inset:9% 5% 9% 5%}}
 #viewHit .cards{flex-wrap:wrap;max-width:100%}#viewHit .seat.me{width:62%}
@@ -295,7 +297,7 @@ details p{color:var(--mute);margin:8px 0 0}
 #netBar .bmsg{color:var(--p2)}
 #netBar .grow{flex:1}
 #netBar button{padding:5px 10px;font-size:.85rem}
-.net-on #newBtn,.net-on #slSet,.net-on #pkSet,.net-on #viewHit .hsbar,.net-on #viewWall .wrow{display:none!important}
+.net-on #newBtn,.net-on #slSet,.net-on #pkSet,.net-on #viewHit .hsbar,.net-on #hsSet,.net-on #viewWall .wrow{display:none!important}
 #netOv{z-index:9}
 #netCard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:left}
 #netCard h2{font-family:var(--display);font-size:1.5rem;margin:0}
@@ -450,10 +452,22 @@ details p{color:var(--mute);margin:8px 0 0}
     <aside class="hs-deck boardbox" id="hsDeck"></aside>
     <div class="hs-center">
     <div class="hsbar"><span>คอมพิวเตอร์ <select id="hsLv"><option value="0">ง่าย</option><option value="1">ยาก</option></select></span><button type="button" id="hsNew">เริ่มแมตช์ใหม่</button></div>
+    <details id="hsSet" class="hsset">
+      <summary>ตั้งค่า</summary>
+      <div class="set">
+        <label><span>จำนวนคอมพิวเตอร์ (1-4)</span><input id="hsBots" type="number" min="1" max="4" value="4"></label>
+        <label><span>ชิปเริ่มต้น (5-200)</span><input id="hsChips" type="number" min="5" max="200" value="30"></label>
+        <label><span>ตัวเลขจำกัดต่ำสุด (4-20)</span><input id="hsLmin" type="number" min="4" max="20" value="8"></label>
+        <label><span>ตัวเลขจำกัดสูงสุด (4-20)</span><input id="hsLmax" type="number" min="4" max="20" value="13"></label>
+        <label><span>ชิปเริ่มต้นรอบ (1-10)</span><input id="hsAnte" type="number" min="1" max="10" value="1"></label>
+        <label><span>เพิ่มชิปเริ่มต้นรอบทุก ๆ กี่รอบ (0 = ไม่เพิ่ม)</span><input id="hsAnteN" type="number" min="0" max="20" value="4"></label>
+      </div>
+      <p>เปลี่ยนค่าแล้วจะเริ่มแมตช์ใหม่ทันที</p>
+    </details>
     <div id="hsMount"></div>
     </div>
     <details class="hsrules" open><summary>กติกา</summary>
-      <p>5 คน (คุณ + คอมพิวเตอร์ 4) สำรับ 35 ใบ: เลข 1–7 มี (8 − เลข) ใบ และไพ่ดำ −1 อีก 7 ใบ</p>
+      <p>ค่าเริ่มต้นด้านล่างปรับได้ในตั้งค่า (ออนไลน์ตอนสร้างห้อง): 5 คน (คุณ + คอมพิวเตอร์ 4) สำรับ 35 ใบ: เลข 1–7 มี (8 − เลข) ใบ และไพ่ดำ −1 อีก 7 ใบ</p>
       <p>ทุกรอบทอยเต๋าได้ "ตัวเลขจำกัด" 8–13 ทุกคนวางชิปเริ่มต้นรอบละ 1 (เริ่มแมตช์คนละ 30 และเพิ่ม 1 ทุก 4 รอบ) แล้วแจกไพ่คนละ 3 ใบ แต่ละคนเลือกเปิด 1 ใบ อีก 2 ใบคว่ำ</p>
       <p>ลำดับรอบ: เดิมพันรอบที่ 1 → Hit/Stay (ไพ่ที่จั่วเปิดหมด) → เดิมพันรอบที่ 2 → เปิดไพ่ เดิมพันแบบโป๊กเกอร์: Check/Call, Raise ไปที่จำนวนที่ต้องการ (หรือ All-in), Fold</p>
       <p>คุณเห็นแต้มรวมของตัวเองเท่านั้น คนอื่นเห็นแค่ไพ่ที่เปิด การเกินตัวเลขจำกัดไม่ได้ตกรอบทันที (ไม่มีใครรู้) จะบลัฟต่อหรือ Fold ก็ได้ ตอนเปิดไพ่แต้มที่เกินจะแพ้ คนที่ Fold ไม่ต้องเปิดไพ่ ผู้ชนะคือคนที่เหลืออยู่และแต้มสูงสุดโดยไม่เกิน ได้ชิปกลางโต๊ะ ถ้าแต้มเท่ากัน คนที่ถือไพ่จำนวนมากกว่าชนะ และถ้าจำนวนไพ่เท่ากันด้วยถึงจะแบ่งกัน (ถ้าไม่มีใครไม่เกิน ชิปสะสมไปรอบหน้า) ชิปหมดคือตกรอบ กติกาส่วนนี้ผมสร้างตามภาพ ไม่ใช่กติกาทางการ</p>
@@ -1961,7 +1975,11 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 
 function createGame(names, bots, opt) {
   opt = opt || {};
-  const NS = names.length, START = opt.chips || 30, LVL = opt.level === 1 ? 1 : 0;
+  const NS = names.length, LVL = opt.level === 1 ? 1 : 0;
+  const ci = (v, lo, hi, d) => { v = Math.floor(+v); return v >= lo && v <= hi ? v : d; };
+  const START = ci(opt.chips, 5, 200, 30), ANTE0 = ci(opt.ante, 1, 10, 1), ANTE_EVERY = ci(opt.anteEvery, 0, 20, 4);
+  let LMIN = ci(opt.limitMin, 4, 20, 8), LMAX = ci(opt.limitMax, 4, 20, 13);
+  if (LMIN > LMAX) { const t = LMIN; LMIN = LMAX; LMAX = t; }
   const rnd = opt.rand || Math.random;
   const H = {
     deck: [], seats: names.map((n, i) => ({ name: n, bot: !!bots[i], c: [], stay: false, bust: false, chips: START, out: false, played: false, folded: false, paid: 0, pickedDone: false })),
@@ -1980,7 +1998,7 @@ function createGame(names, bots, opt) {
 
   function newRound() {
     H.seats.forEach(s => { if (s.chips <= 0) s.out = true; });
-    H.round++; H.ante = 1 + Math.floor((H.round - 1) / 4); H.limit = 8 + Math.floor(rnd() * 6);
+    H.round++; H.ante = ANTE0 + (ANTE_EVERY ? Math.floor((H.round - 1) / ANTE_EVERY) : 0); H.limit = LMIN + Math.floor(rnd() * (LMAX - LMIN + 1));
     H.deck = newDeck(); H.result = null; H.phase = 'pick'; H.bet = null;
     H.leader = nextIn(H.leader < 0 ? NS - 1 : H.leader, s => !s.out);
     H.seats.forEach(s => {
@@ -2297,7 +2315,8 @@ return { createGame };
     var w = LG.waiting().filter(function (i) { return i !== 0; });
     if (w.length) tm = setTimeout(function () { LG.auto(w[0]); refresh(); }, 800);
   }
-  function newMatch() { trackRound = -1; LG = HSGame.createGame(['ผู้เล่น', 'คอม 1', 'คอม 2', 'คอม 3', 'คอม 4'], [0, 1, 1, 1, 1], { level: LVL }); refresh(); }
+  function hsInt(id, lo, hi, d) { var e = document.getElementById(id), n = parseInt(e.value, 10); n = isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); e.value = n; return n; }
+  function newMatch() { trackRound = -1; LG = HSGame.createGame(['ผู้เล่น', 'คอม 1', 'คอม 2', 'คอม 3', 'คอม 4'].slice(0, 1 + hsInt('hsBots', 1, 4, 4)), [0, 1, 1, 1, 1].slice(0, 1 + hsInt('hsBots', 1, 4, 4)), { level: LVL, chips: hsInt('hsChips', 5, 200, 30), limitMin: hsInt('hsLmin', 4, 20, 8), limitMax: hsInt('hsLmax', 4, 20, 13), ante: hsInt('hsAnte', 1, 10, 1), anteEvery: hsInt('hsAnteN', 0, 20, 4) }); refresh(); }
   function send(m) {
     if (ONLINE) { NET.send(m); return; }
     if (!LG || m.t === 'leave') return;
@@ -2311,6 +2330,7 @@ return { createGame };
   }
   document.getElementById('hsLv').onchange = function () { LVL = +this.value === 1 ? 1 : 0; newMatch(); };
   document.getElementById('hsNew').onclick = newMatch;
+  ['hsBots', 'hsChips', 'hsLmin', 'hsLmax', 'hsAnte', 'hsAnteN'].forEach(function (id) { document.getElementById(id).onchange = newMatch; });
   setInterval(function () {
     if (!ONLINE || !S) return; var now = Date.now();
     if (timers.bar && S.dl) timers.bar.style.width = Math.min(100, Math.max(0, S.dl - now) / (S.g.total || 30000) * 100) + '%';
@@ -2338,7 +2358,7 @@ return { createGame };
     poker: { title: 'Poker Memory', tab: 'tabPoker', desc: '2–6 คน · จำไพ่ 16 ใบ เลือก 2 ใบ' },
   };
   var OPTS = {
-    hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }],
+    hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'chips', label: 'ชิปเริ่มต้น', num: [5, 200] }, { k: 'limitMin', label: 'ตัวเลขจำกัดต่ำสุด', num: [4, 20] }, { k: 'limitMax', label: 'ตัวเลขจำกัดสูงสุด', num: [4, 20] }, { k: 'ante', label: 'ชิปเริ่มต้นรอบ', num: [1, 10] }, { k: 'anteEvery', label: 'เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', num: [0, 20] }],
     wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }],
     link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }, { k: 'minPath', label: 'ช่องขั้นต่ำต่อเส้น', num: [2, 30] }],
     poker: [{ k: 'secs', label: 'เวลาจำ (วินาที)', num: [5, 120] }, { k: 'pick', label: 'เวลาเลือก (วินาที)', num: [10, 120] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'target', label: 'แต้มเป้าหมาย', num: [1, 20] }],
