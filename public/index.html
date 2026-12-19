@@ -148,6 +148,16 @@ details p{color:var(--mute);margin:8px 0 0}
 .mc{background:#f4f1ff;color:#1b1e3b;border-radius:4px;padding:1px 4px;font-size:.75rem;font-weight:700}
 .mc.red{color:#d6334f}
 @media (max-width:860px){.pk-layout{grid-template-columns:minmax(0,1fr)}.pk-side{position:static}}
+.pkpop{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pkpop h2{font-family:var(--display);font-size:1.6rem;margin:0;text-align:center;text-wrap:balance}
+.pkpop .sub{margin:0;text-align:center;color:var(--mute)}
+.pkpop .prow{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pkpop .prow.win{border-color:#ffd166;box-shadow:inset 3px 0 0 #ffd166}
+.pkpop .ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.pkpop .ph .hn{color:var(--p1);font-weight:700}
+.pkpop .ph .mute{color:var(--mute);font-size:.85rem}
+.pkpop .cards{--cw:min(52px,calc((100vw - 90px)/5));display:flex;gap:6px;justify-content:center}
+.pkpop .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .pk-info{display:flex;flex-direction:column;gap:14px;min-width:0}
 .pk-layout>.pk-info{grid-column:1/-1}
 @media (min-width:1100px) and (orientation:landscape){
@@ -496,6 +506,8 @@ details p{color:var(--mute);margin:8px 0 0}
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
+<div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
+
 <div class="overlay" id="overlay"><div class="ovcard">
   <h2 id="ovTitle"></h2><p id="ovText"></p>
   <button class="primary" id="ovBtn" type="button" data-i18n="again"></button>
@@ -846,7 +858,7 @@ en:{
  pkR5:"Everything is then revealed and your hand is compared with the best hand the 16 cards could have made.",
  pkRank:"Hand order from highest: Royal Flush, Straight Flush, Four of a Kind, Full House, Flush, Straight, Three of a Kind, Two Pair, One Pair, High Card. An ace counts high or low in a straight (A-2-3-4-5).",
  pkSetTime:"Memorize time (s)",pkSetNote:"Time, target and bot level apply on the next deal; the number of bots applies when a new match starts.",pkSetTarget:"Target score (1-20)",pkSetBots:"Bots (1-5)",pkSetLevel:"Bot level",pkLvE:"Easy",pkLvH:"Hard",
- pkTargetN:function(a){return "Target "+a.n+" pts";},pkRoundN:function(a){return "Round "+a.n;},pkYouN:"You",pkBotN:function(a){return "Bot "+a.n;},pkPts:function(a){return a.n+" pts";},pkMatchWin:function(a){return "🏆 Match over! Winner: "+a.names;},pkNewMatch:"New match",pkRowPick:function(a){return "picked "+a.pos;},pkRowNone:"no hand",
+ pkTargetN:function(a){return "Target "+a.n+" pts";},pkRoundN:function(a){return "Round "+a.n;},pkYouN:"You",pkBotN:function(a){return "Bot "+a.n;},pkPts:function(a){return a.n+" pts";},pkMatchWin:function(a){return "🏆 Match over! Winner: "+a.names;},pkNewMatch:"New match",pkRowPick:function(a){return "picked "+a.pos;},pkRowNone:"no hand",pkPopWin:function(a){return "Round winner: "+a.names;},pkPopNone:"No winner this round",pkClose:"Close",pkBestPos:"Best possible",
  pkHandsT:"Poker hands, high to low",pkTagYou:"You",pkTagBest:"Best",pkTagTable:"On table",
  hn0:"High Card",hn1:"One Pair",hn2:"Two Pair",hn3:"Three of a Kind",hn4:"Straight",hn5:"Flush",hn6:"Full House",hn7:"Four of a Kind",hn8:"Straight Flush",hn9:"Royal Flush",
  boardLabel:"Soul Link board"
@@ -911,7 +923,7 @@ th:{
  pkR5:"จากนั้นเปิดไพ่ทั้งหมดและเทียบไพ่ของคุณกับไพ่ที่ดีที่สุดที่ 16 ใบนี้ทำได้",
  pkRank:"ลำดับไพ่จากสูงไปต่ำ: รอยัลฟลัช, สเตรทฟลัช, โฟร์การ์ด, ฟูลเฮาส์, ฟลัช, สเตรท, สามใบเหมือน, สองคู่, หนึ่งคู่, ไพ่สูง ไพ่เอซนับเป็นตัวสูงหรือตัวต่ำก็ได้ในสเตรท (A-2-3-4-5)",
  pkSetTime:"เวลาจำไพ่ (วินาที)",pkSetNote:"เวลา แต้มเป้าหมาย และระดับบอทมีผลเมื่อแจกรอบถัดไป ส่วนจำนวนบอทมีผลเมื่อเริ่มแมตช์ใหม่",pkSetTarget:"แต้มเป้าหมาย (1-20)",pkSetBots:"จำนวนบอท (1-5)",pkSetLevel:"ระดับบอท",pkLvE:"ง่าย",pkLvH:"ยาก",
- pkTargetN:function(a){return "เป้าหมาย "+a.n+" แต้ม";},pkRoundN:function(a){return "รอบที่ "+a.n;},pkYouN:"คุณ",pkBotN:function(a){return "บอท "+a.n;},pkPts:function(a){return a.n+" แต้ม";},pkMatchWin:function(a){return "🏆 จบเกม! ผู้ชนะ: "+a.names;},pkNewMatch:"เริ่มแมตช์ใหม่",pkRowPick:function(a){return "เลือก "+a.pos;},pkRowNone:"ไม่ได้เลือก",
+ pkTargetN:function(a){return "เป้าหมาย "+a.n+" แต้ม";},pkRoundN:function(a){return "รอบที่ "+a.n;},pkYouN:"คุณ",pkBotN:function(a){return "บอท "+a.n;},pkPts:function(a){return a.n+" แต้ม";},pkMatchWin:function(a){return "🏆 จบเกม! ผู้ชนะ: "+a.names;},pkNewMatch:"เริ่มแมตช์ใหม่",pkRowPick:function(a){return "เลือก "+a.pos;},pkRowNone:"ไม่ได้เลือก",pkPopWin:function(a){return "ผู้ชนะรอบนี้: "+a.names;},pkPopNone:"รอบนี้ไม่มีผู้ชนะ",pkClose:"ปิด",pkBestPos:"ไพ่ที่ดีที่สุดที่ทำได้",
  pkHandsT:"ลำดับไพ่โป๊กเกอร์ สูงไปต่ำ",pkTagYou:"คุณ",pkTagBest:"ดีที่สุด",pkTagTable:"บนโต๊ะ",
  hn0:"ไพ่สูง",hn1:"หนึ่งคู่",hn2:"สองคู่",hn3:"สามใบเหมือน",hn4:"สเตรท",hn5:"ฟลัช",hn6:"ฟูลเฮาส์",hn7:"โฟร์การ์ด",hn8:"สเตรทฟลัช",hn9:"รอยัลฟลัช",
  boardLabel:"กระดาน Soul Link"
@@ -1537,6 +1549,7 @@ function pkRender(){
     else if(PK.off&&PK.off.rows)rp.appendChild(pkOffResult());
   }
   if(ONP)pkNetBar();else if(PK.off)pkOffBar();else $("pkNet").hidden=true;
+  pkPopup();
   pkClock();
 }
 function pkClock(){
@@ -1642,6 +1655,48 @@ function pkNetUi(){
     $("pkDeal").hidden=true;
     $("pkMsg").textContent=t("pkMatchWin",{names:ONP.v.matchWinners.map(function(i){return ONP.names[i];}).join(", ")});
   }
+}
+function pkPopRow(name,hand,picks,win){
+  var r=pkEl("div","prow"+(win?" win":"")),h=pkEl("div","ph");
+  h.appendChild(pkEl("b",null,(win?"🏆 ":"")+name));
+  if(hand){
+    h.appendChild(pkEl("span","hn",handName(hand.score)));
+    if(picks)h.appendChild(pkEl("span","mute",t("pkRowPick",{pos:picks.map(posOf).join(" + ")})));
+    r.appendChild(h);
+    var c=pkEl("div","cards");
+    c.innerHTML=hand.cards.slice().sort(function(a,b){return b.r-a.r;}).map(function(x){return pkCardHTML(x,{});}).join("");
+    r.appendChild(c);
+  }else{h.appendChild(pkEl("span","mute",t("pkRowNone")));r.appendChild(h);}
+  return r;
+}
+function pkClosePop(){$("pkPop").classList.remove("show");}
+function pkPopup(){
+  if(PK.phase!=="result"){PK.popKey=null;pkClosePop();return;}
+  var rows=[],over=false,overNames="",key;
+  if(ONP){
+    var v=ONP.v;if(!v.res)return;
+    key="n"+v.round;
+    v.res.players.forEach(function(p){rows.push({name:ONP.names[p.seat]+(v.seatBots&&v.seatBots[p.seat]?" 🤖":""),hand:p.hand,picks:p.picks,win:v.res.winners.indexOf(p.seat)>=0});});
+    over=!!v.matchOver;if(over)overNames=v.matchWinners.map(function(i){return ONP.names[i];}).join(", ");
+  }else if(PK.off&&PK.off.rows){
+    var O=PK.off;key="o"+O.round+":"+O.scores.join(",");
+    O.rows.forEach(function(r){rows.push({name:r.name,hand:r.hand,picks:r.picks,win:r.win});});
+    over=O.over;overNames=O.winners.join(", ");
+  }else return;
+  if(PK.popKey===key)return;
+  PK.popKey=key;
+  var wn=rows.filter(function(r){return r.win;}).map(function(r){return r.name;}).join(", ");
+  var box=$("pkPopCard");box.textContent="";
+  box.appendChild(pkEl("h2",null,over?t("pkMatchWin",{names:overNames}):(wn?t("pkPopWin",{names:wn}):t("pkPopNone"))));
+  if(over&&wn)box.appendChild(pkEl("p","sub",t("pkPopWin",{names:wn})));
+  rows.forEach(function(r){box.appendChild(pkPopRow(r.name,r.hand,r.picks,r.win));});
+  if(PK.res&&PK.res.best){
+    var br=pkPopRow(t("pkBestPos"),PK.res.best,[PK.res.best.i,PK.res.best.j],false);br.style.opacity=".8";box.appendChild(br);
+  }
+  var bt=pkEl("div","btns"),cl=pkEl("button",null,t("pkClose"));cl.type="button";cl.addEventListener("click",pkClosePop);bt.appendChild(cl);
+  if(!ONP){var nx=pkEl("button","primary",t(PK.off&&PK.off.over?"pkNewMatch":"pkAgain"));nx.type="button";nx.addEventListener("click",function(){pkClosePop();pkDeal();});bt.appendChild(nx);}
+  box.appendChild(bt);
+  $("pkPop").classList.add("show");
 }
 function pkOffBar(){
   var b=$("pkNet"),O=PK.off;b.hidden=false;b.textContent="";

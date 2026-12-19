@@ -36,6 +36,7 @@ The rule "every link must span at least N cells" (previously fixed at 6, countin
 - New win rule: the match is won by reaching a target score (1-20, default 5).
 - Online: new room option `target`, validated by the server. When a player reaches the target the match ends, the winner(s) are shown, and no further round is dealt (the host can still return to the lobby).
 - Offline: you now play against 1-5 bots (easy or hard). Each round win is 1 point. The Settings panel has target score, number of bots and bot level. The match restarts with "New match" after someone reaches the target.
+- At the end of each round a popup shows the round winner and every player's five-card hand (plus the best possible hand), and the match winner when the target is reached. Offline it has a Deal again / New match button.
 
 ## Files changed
 
