@@ -74,13 +74,23 @@ details p{color:var(--mute);margin:8px 0 0}
 .ovcard h2{font-family:var(--display);font-size:1.8rem;margin:0;text-wrap:balance}
 .ovcard p{margin:0;color:var(--mute)}
 [hidden]{display:none!important}
-.wallbox{background:#fff;color:#27241f;border-radius:14px;padding:12px;font-family:Calibri,system-ui,sans-serif;max-width:460px;width:100%;margin:0 auto}
-.wallbox .wrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}
-.wallbox select,.wallbox button{font:inherit;font-weight:400;padding:6px 8px;border-radius:8px;border:1px solid #b9b09c;background:#fff;color:#27241f}
-.wallbox button:hover:not(:disabled){border-color:#217346}
-.wallbox #wMsg{margin:10px 0;font-weight:600;min-height:44px}
+.wallbox{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:460px;width:100%;margin:0 auto;min-width:0}
+.wallbox .wrow{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.wallbox .wrow label{display:flex;align-items:center;gap:6px}
+.wallbox select{font:inherit;font-weight:500;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.wallbox button{padding:6px 10px;border-radius:8px}
+.wallbox input[type=checkbox]{accent-color:var(--p1)}
+.wallbox #wMsg{margin:10px 0;font-weight:700;min-height:44px}
+.wallbox #wMsg button{margin-left:6px}
 .wallbox svg{width:100%;display:block;touch-action:manipulation;user-select:none}
-.wallbox details{font-size:14px;margin-top:10px;line-height:1.6}
+.wallrules{font-size:14px;line-height:1.6;max-width:460px;width:100%;margin:0 auto;min-width:0}
+.wallrules div{color:var(--mute)}
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap:has(#viewWall:not([hidden])){max-width:1000px}
+  #viewWall{display:grid;grid-template-columns:minmax(0,460px) minmax(280px,1fr);gap:14px;align-items:start;justify-content:center}
+  #viewWall .wallbox,#viewWall .wallrules{max-width:none;margin:0}
+  #viewWall .wallrules{position:sticky;top:12px}
+}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .hbox select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .hrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -433,14 +443,15 @@ details p{color:var(--mute);margin:8px 0 0}
 <button type="button" id="wNew">เริ่มเกมใหม่</button></div>
 <div id="wMsg" aria-live="polite"></div>
 <svg id="wB" viewBox="-30 -28 386 384"></svg>
-<details><summary>กติกา</summary>
+</div>
+<details class="wallrules" open><summary>กติกา</summary>
 <div>กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9</div>
 <div>1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)</div>
 <div>2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพงหรือหยุดทับหมากอื่น<br>● วงกลม: เฉียง 1 ช่อง (ต้องอ้อมมุมได้อย่างน้อยหนึ่งทางโดยไม่ติดกำแพง)<br>■ สี่เหลี่ยม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง</div>
 <div>3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน</div>
 <div>🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ</div>
 <div>4. จบเมื่อไม่มีพื้นที่ไหนมีหมากต่างสีอยู่ร่วมกัน นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด</div>
-</details></div></div>
+</details></div>
 
   <div class="view" id="viewPoker" hidden>
     <div class="status">
@@ -1805,7 +1816,7 @@ applyLang();
 (function () {
   'use strict';
   var G = createGame(), S = G.S, CELL = 50;
-  var COL = ['#d9483b', '#2b6fd6', '#2f9455', '#d89a12'], NAME = ['แดง', 'น้ำเงิน', 'เขียว', 'เหลือง'];
+  var COL = ['#ff6b5e', '#5b9bff', '#4cc27a', '#f2b632'], NAME = ['แดง', 'น้ำเงิน', 'เขียว', 'เหลือง'];
   var $ = function (id) { return document.getElementById(id); };
   var b = $('wB'), msg = $('wMsg'), np = $('wNp'), nk = $('wNk'), bot = $('wBot'), lv = $('wLv');
   var timer = null, ON = null;
@@ -1839,25 +1850,25 @@ applyLang();
     b.textContent = '';
     var rs = G.regions(), open = (S.phase === 'move' || S.phase === 'move2') ? G.targets() : [];
     function head(x, y, w, h, t) {
-      el('rect', { x: x, y: y, width: w, height: h, fill: '#e9ecef', stroke: '#b7bcc2' });
-      el('text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': 14, fill: '#444' }).textContent = t;
+      el('rect', { x: x, y: y, width: w, height: h, fill: '#232850', stroke: '#2c3160' });
+      el('text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': 14, fill: '#9a9fcf' }).textContent = t;
     }
     head(-26, -24, 26, 24, '');
     for (var n = 0; n < N; n++) { head(n * CELL, -24, CELL, 24, 'ABCDEFGHI'[n]); head(-26, n * CELL, 26, CELL, n + 1); }
     rs.forEach(function (r) { r.cells.forEach(function (i) {
       var o = (r.own.length === 1 && S.phase !== 'place') ? r.own[0] : -1;
       var x = (i % N) * CELL, y = ((i / N) | 0) * CELL;
-      el('rect', { x: x, y: y, width: CELL, height: CELL, fill: open.indexOf(i) >= 0 ? '#ffe58a' : '#fff', stroke: '#b7bcc2', 'stroke-width': 1.5 }, function () { act({ op: 'tap', i: i }); });
-      if (o >= 0) el('rect', { x: x + 2, y: y + 2, width: CELL - 4, height: CELL - 4, fill: COL[o], opacity: S.over ? 0.45 : 0.14, 'pointer-events': 'none' });
+      el('rect', { x: x, y: y, width: CELL, height: CELL, fill: open.indexOf(i) >= 0 ? '#2f6f6a' : '#12142a', stroke: '#2c3160', 'stroke-width': 1.5 }, function () { act({ op: 'tap', i: i }); });
+      if (o >= 0) el('rect', { x: x + 2, y: y + 2, width: CELL - 4, height: CELL - 4, fill: COL[o], opacity: S.over ? 0.5 : 0.2, 'pointer-events': 'none' });
     }); });
     S.pieces.forEach(function (q, k) {
       var x = (q.i % N) * CELL + 25, y = ((q.i / N) | 0) * CELL + 25, z = k === S.sel ? 18 : 15;
-      var a = { fill: COL[q.p], stroke: k === S.sel ? '#27241f' : '#fff', 'stroke-width': 3 };
+      var a = { fill: COL[q.p], stroke: k === S.sel ? '#ecebff' : '#12142a', 'stroke-width': 3 };
       var at = q.sq ? { x: x - z, y: y - z, width: 2 * z, height: 2 * z } : { cx: x, cy: y, r: z };
       for (var kk in a) at[kk] = a[kk];
       el(q.sq ? 'rect' : 'circle', at, function () { act({ op: 'tap', i: q.i }); });
     });
-    el('rect', { x: 0, y: 0, width: N * CELL, height: N * CELL, fill: 'none', stroke: '#217346', 'stroke-width': 3 });
+    el('rect', { x: 0, y: 0, width: N * CELL, height: N * CELL, fill: 'none', stroke: '#5ad1c6', 'stroke-width': 3 });
     function line(i, d, a, fn) {
       var x = (i % N) * CELL, y = ((i / N) | 0) * CELL;
       var p = [[x, y, x + CELL, y], [x + CELL, y, x + CELL, y + CELL], [x, y + CELL, x + CELL, y + CELL], [x, y, x, y + CELL]][d];
@@ -1887,7 +1898,7 @@ applyLang();
     }, 800);
     msg.textContent = ''; msg.style.color = COL[cur];
     if (S.over) {
-      msg.style.color = '#27241f';
+      msg.style.color = '#ecebff';
       var r = G.result(), win = r.win.map(function (p) { return NAME[p]; });
       msg.textContent = (win.length > 1 ? 'เสมอ: ' + win.join(', ') : 'ฝั่ง' + win[0] + 'ชนะ!') + ' (' + r.sc.map(function (s) { return NAME[s.p] + ' ' + s.t; }).join(' · ') + ')';
     } else {
