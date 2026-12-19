@@ -2789,7 +2789,7 @@ return { createGame };
   function showNotes() {
     var c = $('pnCard'); c.textContent = '';
     var t = document.createElement('h2'); t.textContent = 'Patch note'; c.appendChild(t);
-    NOTES.slice(0, 3).forEach(function (n) {
+    NOTES.forEach(function (n) {
       var h = document.createElement('h3'); h.textContent = 'V' + n.v;
       if (n.d) { var sm = document.createElement('small'); sm.textContent = n.d; h.appendChild(sm); }
       c.appendChild(h);
