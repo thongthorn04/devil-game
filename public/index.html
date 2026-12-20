@@ -2773,7 +2773,7 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
-      'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม เพลงพื้นหลัง และเสียงตอนเล่น (เสียงกดปุ่ม วางหมาก ถึงตาคุณ จบเกม) พร้อมปรับระดับเสียงได้',
+      'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม เพลงพื้นหลัง (แต่ละธีมมีเพลงของตัวเอง) และเสียงตอนเล่น (เสียงกดปุ่ม วางหมาก ถึงตาคุณ จบเกม) พร้อมปรับระดับเสียงได้',
       'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และบางธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
       'Soul Link: เพิ่มปุ่ม "ดูกระดาน" ในหน้าต่างจบเกม เพื่อปิดหน้าต่างแล้วดูเส้นที่ลากไว้ได้',
       'ตัวละครหรือผู้เล่นที่กำลังถึงตาจะกะพริบ (Hit & Stay, Soul Link, เกมกำแพง) และหน้าต่าง Patch note กว้างขึ้น'
@@ -2946,22 +2946,30 @@ return { createGame };
     var t0 = AC.currentTime + 0.01;
     SFX[name].forEach(function (n) { tone(n[0], t0 + n[1], n[2], n[3], n[4], sfxG); });
   }
-  /* background music: soft generated loop (bells on the Christmas theme) */
-  var CH = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]], PENT = [0, 2, 4, 7, 9, 12, 14, 16];
+  /* background music: a soft generated loop, different for every theme */
+  var PENT = [0, 2, 4, 7, 9, 12, 14, 16], MIN = [0, 2, 3, 7, 8, 12, 14, 15], DES = [0, 1, 4, 5, 7, 8, 11, 12];
+  var C_I = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]];
+  /* one music style per theme: b = seconds per beat, w = wave, ch = chords, pat = arpeggio pattern (null = rest), o = octave shift, len = note length in beats, v = volume, bell = bell overtone, mel = chance of an extra melody note, sc = its scale */
+  var MUS = {
+    '': { b: 0.5, w: 'triangle', ch: C_I, pat: [0, 1, 2, 3, 2, 1, 2, 3], o: 0, len: 1.5, v: 0.11, bell: false, mel: 0, sc: PENT },
+    rose: { b: 0.56, w: 'sine', ch: [[-7, -3, 0, 5], [-5, -1, 2, 7], [-8, -5, -1, 4], [-3, 0, 4, 9]], pat: [0, 2, 1, 3, 2, 3, 1, 2], o: 12, len: 1.7, v: 0.1, bell: true, mel: 0.3, sc: PENT },
+    midnight: { b: 0.78, w: 'sine', ch: [[-3, 0, 4, 9], [2, 5, 9, 14], [-7, -3, 0, 5], [4, 8, 11, 16]], pat: [0, null, 2, null, 1, null, 3, null], o: 0, len: 2.6, v: 0.11, bell: false, mel: 0.25, sc: MIN },
+    berry: { b: 0.36, w: 'triangle', ch: [[0, 4, 7, 12], [-5, -1, 2, 7], [-3, 0, 4, 9], [-7, -3, 0, 5]], pat: [0, 2, 3, 2, 0, 3, 2, 1], o: 0, len: 1.1, v: 0.12, bell: true, mel: 0.2, sc: PENT },
+    sky: { b: 0.66, w: 'sine', ch: [[0, 4, 7, 11], [5, 9, 12, 16], [-5, -1, 2, 7], [-3, 0, 4, 9]], pat: [0, null, 1, null, 2, null, 3, null], o: 12, len: 3, v: 0.09, bell: true, mel: 0.45, sc: PENT },
+    earth: { b: 0.46, w: 'triangle', ch: [[-3, 0, 4, 9], [-5, -1, 2, 7], [0, 4, 7, 12], [-7, -3, 0, 5]], pat: [0, 1, 2, 1, 3, 1, 2, 1], o: 0, len: 0.9, v: 0.13, bell: false, mel: 0, sc: PENT },
+    sand: { b: 0.7, w: 'triangle', ch: [[2, 6, 9, 14], [2, 5, 9, 14], [1, 5, 8, 13], [2, 6, 9, 14]], pat: [0, null, null, 1, null, 2, null, null], o: 0, len: 2.2, v: 0.1, bell: false, mel: 0.5, sc: DES },
+    christmas: { b: 0.62, w: 'sine', ch: C_I, pat: [0, 1, 2, 3, 0, 1, 2, 3], o: 0, len: 1.6, v: 0.1, bell: true, mel: 0.55, sc: PENT }
+  };
   var mTimer = 0, mNext = 0, mStep = 0;
   function hz(semi) { return 261.63 * Math.pow(2, semi / 12); }
   function bar() {
-    var xmas = document.documentElement.getAttribute('data-theme') === 'christmas', ch = CH[Math.floor(mStep / 8) % 4], beat = xmas ? 0.62 : 0.5, i = mStep % 8, t = mNext;
-    if (i === 0) tone(hz(ch[0] - 12), t, beat * 8, 'sine', 0.09, musG);
-    if (xmas) {
-      tone(hz(ch[i % 4]), t, beat * 1.6, 'sine', 0.1, musG, true);
-      if (Math.random() < 0.55) tone(hz(PENT[Math.floor(Math.random() * PENT.length)] + 12), t + beat * 0.5, beat * 1.4, 'sine', 0.09, musG, true);
-    } else {
-      var seq = [0, 1, 2, 3, 2, 1, 2, 3];
-      tone(hz(ch[seq[i]]), t, beat * 1.5, 'triangle', 0.11, musG);
-    }
-    mNext += beat; mStep++;
+    var m = MUS[document.documentElement.getAttribute('data-theme') || ''] || MUS[''], ch = m.ch[Math.floor(mStep / 8) % m.ch.length], i = mStep % 8, t = mNext, b = m.b;
+    if (i === 0) tone(hz(ch[0] - 12), t, b * 8, 'sine', 0.09, musG);
+    var n = m.pat[i]; if (n !== null) tone(hz(ch[n % ch.length] + m.o), t, b * m.len, m.w, m.v, musG, m.bell);
+    if (m.mel && Math.random() < m.mel) tone(hz(m.sc[Math.floor(Math.random() * m.sc.length)] + 12), t + b * 0.5, b * 1.6, 'sine', 0.08, musG, m.bell);
+    mNext += b; mStep++;
   }
+  new MutationObserver(function () { mStep = 0; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function musTick() { if (!AC) return; while (mNext < AC.currentTime + 0.5) bar(); }
   function musStart() { if (mTimer || !ctx()) return; musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(0.0001, AC.currentTime); musG.gain.linearRampToValueAtTime(0.55, AC.currentTime + 1.2); mNext = AC.currentTime + 0.1; mTimer = setInterval(musTick, 120); }
   function musStop() { if (!mTimer) return; clearInterval(mTimer); mTimer = 0; if (AC) { musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(musG.gain.value, AC.currentTime); musG.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.4); } }
@@ -3110,7 +3118,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: switches for theme effects, background music and action sounds (button taps, placing pieces, your turn, game end), plus a volume slider.',
+    'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: switches for theme effects, background music (each theme has its own tune) and action sounds (button taps, placing pieces, your turn, game end), plus a volume slider.',
     'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, and some themes have background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
     'Soul Link: เพิ่มปุ่ม "ดูกระดาน"': 'Soul Link: a "View board" button in the game-over popup closes it so you can look at the paths you drew.',
     'ตัวละครหรือผู้เล่นที่กำลังถึงตา': 'The player whose turn it is now blinks (Hit & Stay, Soul Link, Wall Game), and the Patch note window is wider.',
