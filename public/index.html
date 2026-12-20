@@ -411,7 +411,7 @@ body[data-theme="earth"] #viewHit{--hbg:#1F3123;--hpanel:#2a4230;--hline:#4a6a50
 [data-theme="christmas"]{--bg:#244a2d;--panel:#386641;--line:#f2e8cf;--text:#f2e8cf;--mute:#e3dabb;--p1:#bc4749;--p2:#a7c957;--bd-hd:#f2e8cf;--bd-on:#bc4749;--bd-line:#cdc3a0;--bd-cell:#e4d9b9;--bd-a:#f2e8cf;--bd-b:#e9dfc3;--bd-block:#386641;--bd-mute:#386641;--bd-text:#244a2d;--bd-whd:#f2e8cf;--bd-wcell:#f2e8cf;--sk-face:#f2e8cf;--sk-ink:#244a2d;--sk-red:#bc4749;--sk-edge:#a7c957;--sk-back:repeating-linear-gradient(45deg,#bc4749 0 6px,#8f3436 6px 12px);--sk-backfg:#f2e8cf;--sk-backedge:#f2e8cf;--sk-neg:#244a2d;--sk-negfg:#a7c957}
 body[data-theme="christmas"] button,body[data-theme="christmas"] .tabs a{border-color:rgba(242,232,207,.55)}
 body[data-theme="christmas"] #viewHit{--hbg:#244a2d;--hpanel:#386641;--hline:#f2e8cf;--text:#f2e8cf;--mute:#a7c957}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
 [data-theme="sand"]{--bg:#F9F8F6;--panel:#ffffff;--line:#D9CFC7;--text:#3b3128;--mute:#7b6a58;--p1:#8f7650;--p2:#b5651d;--bd-hd:#EFE9E3;--bd-on:#C9B59C;--bd-line:#D9CFC7;--bd-cell:#e6ddd5;--bd-a:#ffffff;--bd-b:#f5f1ed;--bd-block:#d8cdc2;--bd-mute:#7b6a58;--bd-text:#3b3128;--bd-whd:#EFE9E3;--bd-wcell:#ffffff;--sk-face:#ffffff;--sk-ink:#3b3128;--sk-red:#b5481f;--sk-edge:#C9B59C;--sk-back:repeating-linear-gradient(45deg,#C9B59C 0 6px,#b8a285 6px 12px);--sk-backfg:#F9F8F6;--sk-backedge:#D9CFC7;--sk-neg:#3b3128;--sk-negfg:#EFE9E3;color-scheme:light}
 body[data-theme="sand"] #viewHit{--hbg:#F9F8F6;--hpanel:#ffffff;--hline:#D9CFC7;--text:#3b3128;--mute:#7b6a58}
 body[data-theme="rose"] #viewHit .tablewrap,body[data-theme="sky"] #viewHit .tablewrap,body[data-theme="sand"] #viewHit .tablewrap{color:#efeeff;--text:#efeeff;--mute:#9aa0d6;--hpanel:#17193a;--hline:#2d3170}
@@ -2770,7 +2770,7 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
-      'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และมีหิมะตกบนหน้าจอเมื่อเลือกธีมนี้',
+      'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
       'Soul Link: เพิ่มปุ่ม "ดูกระดาน" ในหน้าต่างจบเกม เพื่อปิดหน้าต่างแล้วดูเส้นที่ลากไว้ได้',
       'ตัวละครหรือผู้เล่นที่กำลังถึงตาจะกะพริบ (Hit & Stay, Soul Link, เกมกำแพง) และหน้าต่าง Patch note กว้างขึ้น'
     ] },
@@ -2833,31 +2833,47 @@ return { createGame };
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function setAttr(a, v) { [document.documentElement, document.body].forEach(function (el) { if (v) el.setAttribute(a, v); else el.removeAttribute(a); }); }
-  var snowOn = false, snowCv = null, snowRaf = 0, flakes = [], snowSize = null;
-  function snowStop() { snowOn = false; if (snowRaf) cancelAnimationFrame(snowRaf); snowRaf = 0; if (snowCv && snowCv.parentNode) snowCv.parentNode.removeChild(snowCv); snowCv = null; flakes = []; if (snowSize) { window.removeEventListener('resize', snowSize); snowSize = null; } }
-  function snowStart() {
-    if (snowOn) return; snowOn = true;
+  /* Background effects per theme: christmas = snow, sky = clouds, earth = falling leaves, sand = blowing sand. */
+  var fxName = '', fxCv = null, fxRaf = 0, fxList = [], fxSize = null;
+  function fxStop() { fxName = ''; if (fxRaf) cancelAnimationFrame(fxRaf); fxRaf = 0; if (fxCv && fxCv.parentNode) fxCv.parentNode.removeChild(fxCv); fxCv = null; fxList = []; if (fxSize) { window.removeEventListener('resize', fxSize); fxSize = null; } }
+  var LEAF = ['#BE6C11', '#E08A2C', '#CFAC7F', '#a8470d', '#7c8f3a'];
+  var FX = {
+    christmas: { n: function (W) { return Math.max(40, Math.min(110, Math.round(W / 14))); },
+      make: function (W, H, any) { return { x: Math.random() * W, y: any ? Math.random() * H : -5, r: 1 + Math.random() * 2.6, v: 0.4 + Math.random() * 1.1, ph: Math.random() * 6.28, dr: 0.3 + Math.random() * 0.7 }; },
+      step: function (f, W, H, t) { f.y += f.v; f.x += Math.sin(t * f.dr + f.ph) * 0.4; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; },
+      draw: function (cx, fl) { cx.fillStyle = 'rgba(255,255,255,0.9)'; cx.beginPath(); fl.forEach(function (f) { cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.2832); }); cx.fill(); } },
+    sky: { n: function (W) { return Math.max(5, Math.min(10, Math.round(W / 160))); },
+      make: function (W, H, any) { var s = 0.7 + Math.random() * 1.1; return { x: any ? Math.random() * W : -260 * s, y: Math.random() * H * 0.8, s: s, v: 0.12 + Math.random() * 0.28, a: 0.09 + Math.random() * 0.1 }; },
+      step: function (f, W, H) { f.x += f.v; if (f.x > W + 40) { f.x = -280 * f.s; f.y = Math.random() * H * 0.8; } },
+      draw: function (cx, fl) { fl.forEach(function (f) { cx.fillStyle = 'rgba(95,170,215,' + f.a + ')'; cx.beginPath(); var s = f.s, X = f.x, Y = f.y; [[0, 0, 34], [40, -14, 42], [88, -4, 36], [128, 6, 30], [62, 10, 38], [100, 12, 32]].forEach(function (c) { cx.moveTo(X + c[0] * s + c[2] * s, Y + c[1] * s); cx.arc(X + c[0] * s, Y + c[1] * s, c[2] * s, 0, 6.2832); }); cx.fill(); }); } },
+    earth: { n: function (W) { return Math.max(14, Math.min(34, Math.round(W / 55))); },
+      make: function (W, H, any) { return { x: Math.random() * W, y: any ? Math.random() * H : -20, w: 7 + Math.random() * 7, v: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28, dr: 0.5 + Math.random() * 0.8, rot: Math.random() * 6.28, rv: (Math.random() - 0.5) * 0.04, c: LEAF[Math.floor(Math.random() * LEAF.length)] }; },
+      step: function (f, W, H, t) { f.y += f.v; f.x += Math.sin(t * f.dr + f.ph) * 0.8; f.rot += f.rv; if (f.y > H + 20) { f.y = -20; f.x = Math.random() * W; } },
+      draw: function (cx, fl) { fl.forEach(function (f) { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); cx.fillStyle = f.c; cx.globalAlpha = 0.85; cx.beginPath(); cx.ellipse(0, 0, f.w, f.w * 0.5, 0, 0, 6.2832); cx.fill(); cx.globalAlpha = 0.5; cx.strokeStyle = 'rgba(0,0,0,.45)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-f.w, 0); cx.lineTo(f.w, 0); cx.stroke(); cx.restore(); }); } },
+    sand: { n: function (W) { return Math.max(60, Math.min(160, Math.round(W / 9))); },
+      make: function (W, H, any) { return { x: any ? Math.random() * W : -5, y: Math.random() * H, r: 0.9 + Math.random() * 1.8, v: 1.2 + Math.random() * 2.6, ph: Math.random() * 6.28, dr: 0.8 + Math.random() * 1.4, a: 0.35 + Math.random() * 0.4 }; },
+      step: function (f, W, H, t) { f.x += f.v; f.y += Math.sin(t * f.dr + f.ph) * 0.5 + 0.15; if (f.x > W + 5) { f.x = -5; f.y = Math.random() * H; } if (f.y > H + 5) f.y = -5; },
+      draw: function (cx, fl) { cx.fillStyle = 'rgba(160,126,84,0.8)'; cx.beginPath(); fl.forEach(function (f) { cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.2832); }); cx.fill(); } }
+  };
+  function fxStart(name) {
+    var D = FX[name]; if (!D) return; fxStop(); fxName = name;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    snowCv = document.createElement('canvas'); snowCv.id = 'snow'; snowCv.setAttribute('aria-hidden', 'true'); document.body.appendChild(snowCv);
-    var cx = snowCv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    function size() { W = window.innerWidth; H = window.innerHeight; snowCv.width = W * dpr; snowCv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); snowSize = size; window.addEventListener('resize', size);
-    var n = Math.max(40, Math.min(110, Math.round(W / 14)));
-    for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, v: 0.4 + Math.random() * 1.1, ph: Math.random() * 6.28, dr: 0.3 + Math.random() * 0.7 });
+    fxCv = document.createElement('canvas'); fxCv.id = 'fx'; fxCv.setAttribute('aria-hidden', 'true'); document.body.appendChild(fxCv);
+    var cx = fxCv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function size() { W = window.innerWidth; H = window.innerHeight; fxCv.width = W * dpr; fxCv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); fxSize = size; window.addEventListener('resize', size);
+    for (var i = 0, n = D.n(W); i < n; i++) fxList.push(D.make(W, H, true));
     var t = 0;
     function frame() {
-      if (!snowOn) return;
-      if (document.hidden) { snowRaf = requestAnimationFrame(frame); return; }
-      t += 0.016; cx.clearRect(0, 0, W, H); cx.fillStyle = 'rgba(255,255,255,0.9)'; cx.beginPath();
-      flakes.forEach(function (f) {
-        if (!reduce) { f.y += f.v; f.x += Math.sin(t * f.dr + f.ph) * 0.4; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; }
-        cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.2832);
-      });
-      cx.fill(); if (!reduce) snowRaf = requestAnimationFrame(frame);
+      if (fxName !== name) return;
+      if (document.hidden) { fxRaf = requestAnimationFrame(frame); return; }
+      t += 0.016; cx.clearRect(0, 0, W, H);
+      if (!reduce) fxList.forEach(function (f) { D.step(f, W, H, t); });
+      D.draw(cx, fxList); if (!reduce) fxRaf = requestAnimationFrame(frame);
     }
     frame();
   }
-  function snowSync() { if (theme === 'christmas') snowStart(); else snowStop(); }
+  function snowSync() { if (FX[theme]) { if (fxName !== theme) fxStart(theme); } else fxStop(); }
   var theme = get('devilGamesTheme'); if (!THEMES.some(function (t) { return t[0] === theme; })) theme = '';
   setAttr('data-theme', theme); snowSync();
   var box = $('themeBtns');
@@ -2995,7 +3011,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, with snow falling on the screen while it is selected.',
+    'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, with background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
     'Soul Link: เพิ่มปุ่ม "ดูกระดาน"': 'Soul Link: a "View board" button in the game-over popup closes it so you can look at the paths you drew.',
     'ตัวละครหรือผู้เล่นที่กำลังถึงตา': 'The player whose turn it is now blinks (Hit & Stay, Soul Link, Wall Game), and the Patch note window is wider.',
     'ปุ่ม Patch note กะพริบ': 'The Patch note button blinks with a red dot when there is a version you have not opened yet (remembered per browser, cleared once you open it).',
