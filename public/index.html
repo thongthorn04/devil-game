@@ -83,6 +83,7 @@ details p{color:var(--mute);margin:8px 0 0}
 .wallbox #wMsg{margin:10px 0;font-weight:700;min-height:44px}
 .wallbox #wMsg button{margin-left:6px}
 .wallbox svg{width:100%;display:block;touch-action:manipulation;user-select:none}
+.wclock{min-height:1.4em;text-align:center;font-size:14px;color:var(--mute)}.wclock.low{color:#e5484d;font-weight:700}
 .wallrules{font-size:14px;line-height:1.6;max-width:460px;width:100%;margin:0 auto;min-width:0}
 .wallrules div{color:var(--mute)}
 @media (min-width:1000px) and (orientation:landscape){
@@ -392,6 +393,7 @@ details p{color:var(--mute);margin:8px 0 0}
 #setCard .srow.col{flex-direction:column;align-items:stretch;gap:8px}
 #setCard select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
 #setCard .pnx{align-self:center}
+#setCard input[type=checkbox]{width:22px;height:22px;accent-color:var(--p1);cursor:pointer}
 #themeBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
 #themeBtns button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:10px;font-size:.85rem}
 #themeBtns button[aria-pressed=true]{border-color:var(--p1);box-shadow:0 0 0 2px var(--p1)}
@@ -400,8 +402,28 @@ details p{color:var(--mute);margin:8px 0 0}
 :root{--bd-hd:#1f2350;--bd-on:#3a4190;--bd-line:#2c3160;--bd-cell:#262a58;--bd-a:#1d2045;--bd-b:#1a1d3d;--bd-block:#0b0c1e;--bd-mute:#9a9fcf;--bd-text:#ffffff;--bd-whd:#232850;--bd-wcell:#12142a}
 [data-theme="rose"]{--bg:#FFF1E4;--panel:#FFE4E9;--line:#EDBECA;--text:#4a1f2c;--mute:#8a4a5c;--p1:#B8566E;--p2:#c9772f;--bd-hd:#EDBECA;--bd-on:#CB7087;--bd-line:#e3b0be;--bd-cell:#f0cdd5;--bd-a:#FFF8F3;--bd-b:#FFEFE6;--bd-block:#d9a9b5;--bd-mute:#8a4a5c;--bd-text:#ffffff;--bd-whd:#EDBECA;--bd-wcell:#FFF8F3;--sk-face:#FFF8F3;--sk-ink:#5b2535;--sk-red:#b8324f;--sk-edge:#CB7087;--sk-back:repeating-linear-gradient(45deg,#CB7087 0 6px,#b95f77 6px 12px);--sk-backfg:#FFF1E4;--sk-backedge:#FFD6DC;--sk-neg:#5b2535;--sk-negfg:#FFD6DC;color-scheme:light}
 body[data-theme="rose"] #viewHit{--hbg:#FFF1E4;--hpanel:#FFE4E9;--hline:#EDBECA;--text:#4a1f2c;--mute:#8a4a5c}
-[data-theme="midnight"]{--bg:#0B132B;--panel:#1C2541;--line:#3A506B;--text:#e8f6f5;--mute:#9db8cc;--p1:#5BC0BE;--p2:#f2b45a;--bd-hd:#1C2541;--bd-on:#3A506B;--bd-line:#3A506B;--bd-cell:#26324f;--bd-a:#121b36;--bd-b:#0f1730;--bd-block:#060b1a;--bd-mute:#8fb0c9;--bd-text:#ffffff;--bd-whd:#1C2541;--bd-wcell:#0B132B;--sk-face:#e8f6f5;--sk-ink:#0B132B;--sk-red:#d6455d;--sk-edge:#5BC0BE;--sk-back:repeating-linear-gradient(45deg,#3A506B 0 6px,#1C2541 6px 12px);--sk-backfg:#5BC0BE;--sk-backedge:#5BC0BE;--sk-neg:#0B132B;--sk-negfg:#5BC0BE}
-body[data-theme="midnight"] #viewHit{--hbg:#0B132B;--hpanel:#1C2541;--hline:#3A506B;--text:#e8f6f5;--mute:#9db8cc}
+[data-theme="manga"]{--bg:#fbfbfb;--panel:#ffffff;--line:#111111;--text:#111111;--mute:#555555;--p1:#111111;--p2:#6b6b6b;--bd-hd:#ffffff;--bd-on:#111111;--bd-line:#111111;--bd-cell:#e9e9e9;--bd-a:#ffffff;--bd-b:#f1f1f1;--bd-block:#111111;--bd-mute:#111111;--bd-text:#111111;--bd-whd:#ffffff;--bd-wcell:#ffffff;--sk-face:#ffffff;--sk-ink:#111111;--sk-red:#d62839;--sk-edge:#111111;--sk-back:repeating-linear-gradient(45deg,#1b1b1b 0 4px,#3a3a3a 4px 8px);--sk-backfg:#ffffff;--sk-backedge:#111111;--sk-neg:#111111;--sk-negfg:#ffffff;color-scheme:light}
+body[data-theme="manga"]{background-image:radial-gradient(rgba(0,0,0,.16) 1px,transparent 1.3px);background-size:7px 7px}
+body[data-theme="manga"] #viewHit{--hbg:#fbfbfb;--hpanel:#ffffff;--hline:#111111;--text:#111111;--mute:#555555}
+body[data-theme="manga"] #viewHit .tablewrap{color:#fff;--text:#fff;--mute:#cfcfcf;--hpanel:#1a1a1a;--hline:#ffffff;--felt1:#555555;--felt2:#1b1b1b}
+body[data-theme="manga"] #viewHit .felt{background:radial-gradient(#000 22%,transparent 25%) 0 0/7px 7px,radial-gradient(ellipse at 50% 40%,#5a5a5a,#222 75%);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #111}
+body[data-theme="manga"] #viewHit .avatar,body[data-theme="manga"] #viewHit .rail,body[data-theme="manga"] #viewHit .info,body[data-theme="manga"] #viewHit .plate{filter:grayscale(1)}
+body[data-theme="manga"] #wMsg{background:#111;color:#fff;border-radius:6px;padding:8px 10px}
+body[data-theme="manga"] .hs-deck button.dk{background:#fff;color:#111;border-color:#111}
+body[data-theme="manga"] .hs-deck button.dk.neg{background:#111;color:#fff}
+body[data-theme="manga"] .card .selno{color:#fff;font-weight:800;text-shadow:0 0 6px #000,0 0 3px #000}
+body[data-theme="manga"] #viewHit .tot{background:#111;color:#fff;font-size:.95rem;font-weight:800;padding:4px 14px;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 2px #111;position:relative;z-index:4;white-space:nowrap}
+body[data-theme="manga"] #viewHit .me .pc.hid{background:#fff;color:#111;border:3px dashed #111;box-shadow:0 0 0 3px #fff}
+body[data-theme="manga"] #viewHit .me .pc.hid::after,body[data-theme="manga"] #viewHit .me .pc.open::after{background:#fff;color:#111;border:2px solid #111;font-size:.8rem;padding:3px 8px;top:-24px}
+body[data-theme="manga"] #viewHit .me .pc.open{border-color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #111}
+body[data-theme="manga"] #viewHit .pc.open{box-shadow:0 0 0 3px #fff}
+body[data-theme="manga"] .pl,body[data-theme="manga"] .wallbox,body[data-theme="manga"] .status,body[data-theme="manga"] #setCard,body[data-theme="manga"] #pnCard,body[data-theme="manga"] .ovcard,body[data-theme="manga"] details,body[data-theme="manga"] .hbox{border:2px solid #111;box-shadow:4px 4px 0 #111}
+body[data-theme="manga"] button{border:2px solid #111;box-shadow:2px 2px 0 #111;font-weight:800}
+body[data-theme="manga"] button:active{box-shadow:none;transform:translate(2px,2px)}
+body[data-theme="manga"] .tabs button[aria-selected="true"],body[data-theme="manga"] button.primary,body[data-theme="manga"] #viewHit button.primary{background:#111;color:#fff}
+body[data-theme="manga"] #turnPill.mine{background:#111;color:#fff;box-shadow:4px 4px 0 #6b6b6b}
+body[data-theme="manga"] h1,body[data-theme="manga"] h2{letter-spacing:.5px;text-shadow:2px 2px 0 #d4d4d4}
+body[data-theme="manga"] .hbar,body[data-theme="manga"] .bar i{background:#111}
 [data-theme="berry"]{--bg:#1D356D;--panel:#52366F;--line:#86396E;--text:#fff0f6;--mute:#d9b3d0;--p1:#ff7aa8;--p2:#ffc36b;--bd-hd:#52366F;--bd-on:#C23E73;--bd-line:#86396E;--bd-cell:#3f2a63;--bd-a:#243a78;--bd-b:#1f3370;--bd-block:#101c45;--bd-mute:#d9b3d0;--bd-text:#ffffff;--bd-whd:#52366F;--bd-wcell:#1D356D;--sk-face:#fbeaf2;--sk-ink:#1D356D;--sk-red:#C23E73;--sk-edge:#86396E;--sk-back:repeating-linear-gradient(45deg,#52366F 0 6px,#3f2a5a 6px 12px);--sk-backfg:#FFD6DC;--sk-backedge:#C23E73;--sk-neg:#1D356D;--sk-negfg:#fbeaf2}
 body[data-theme="berry"] #viewHit{--hbg:#1D356D;--hpanel:#52366F;--hline:#86396E;--text:#fff0f6;--mute:#d9b3d0}
 [data-theme="sky"]{--bg:#F0EFE0;--panel:#FBFAF0;--line:#a9d8e6;--text:#1c2d5c;--mute:#3f6f99;--p1:#3a78b0;--p2:#d9722f;--bd-hd:#cdeaf2;--bd-on:#4688BD;--bd-line:#a9d8e6;--bd-cell:#bfe3ee;--bd-a:#FBFAF0;--bd-b:#F0EFE0;--bd-block:#b7c9d6;--bd-mute:#3f6f99;--bd-text:#ffffff;--bd-whd:#cdeaf2;--bd-wcell:#FBFAF0;--sk-face:#ffffff;--sk-ink:#304B8E;--sk-red:#d4472f;--sk-edge:#4688BD;--sk-back:repeating-linear-gradient(45deg,#4688BD 0 6px,#304B8E 6px 12px);--sk-backfg:#F0EFE0;--sk-backedge:#83D7EA;--sk-neg:#304B8E;--sk-negfg:#F0EFE0;color-scheme:light}
@@ -590,19 +612,22 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
   <div class="view" id="viewWall" hidden><div class="wallbox">
 <div class="wrow"><label>ผู้เล่น <select id="wNp"><option>2</option><option>3</option><option>4</option></select></label>
 <label>หมากต่อคน <select id="wNk"><option>2</option><option>3</option><option>4</option></select></label>
+<label>เวลาต่อตา (วินาที) <input type="number" id="wTime" min="10" max="300" value="90" style="width:4.5em;font:inherit;color:var(--text);background:transparent;border:1px solid var(--bd-line);border-radius:8px;padding:4px 6px"></label>
 <label><input type="checkbox" id="wBot" checked> เล่นกับบอท</label>
 <label>บอท <select id="wLv"><option value="0">ง่าย</option><option value="1">กลาง</option><option value="2">ยาก</option></select></label>
 <button type="button" id="wNew">เริ่มเกมใหม่</button></div>
 <div id="wMsg" aria-live="polite"></div>
+<div id="wClock" class="wclock"></div>
 <svg id="wB" viewBox="-30 -28 386 384"></svg>
 </div>
 <details class="wallrules" open><summary>กติกา</summary>
 <div>กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9</div>
 <div>1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)</div>
-<div>2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพงหรือหยุดทับหมากอื่น<br>● วงกลม: เฉียง 1 ช่อง (ต้องอ้อมมุมได้อย่างน้อยหนึ่งทางโดยไม่ติดกำแพง)<br>■ สี่เหลี่ยม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง</div>
+<div>2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพง ห้ามผ่านหรือหยุดทับหมากอื่น<br>■ สี่เหลี่ยม: เดินขึ้น/ลง/ซ้าย/ขวา ครั้งละ 1–2 ช่อง<br>● วงกลม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง</div>
 <div>3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน</div>
 <div>🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ</div>
-<div>4. จบเมื่อไม่มีพื้นที่ไหนมีหมากต่างสีอยู่ร่วมกัน นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด</div>
+<div>⏱ มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) ถ้าหมดเวลา ระบบสุ่มหมากของคุณ 1 ตัว (สี่เหลี่ยมหรือวงกลม) แล้วสร้างกำแพง 1 อันที่ตำแหน่งปัจจุบัน โดยไม่เดินหมาก</div>
+<div>4. จบเมื่อหมากทุกตัวถูกแยกออกจากกัน (แต่ละพื้นที่มีหมากไม่เกิน 1 ตัว) นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด</div>
 </details></div>
 
   <div class="view" id="viewPoker" hidden>
@@ -669,7 +694,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
-<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
+<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><label class="srow"><span id="setFxL">เอฟเฟกต์ธีม</span><input type="checkbox" id="fxOn"></label><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
 <div class="overlay" id="pnOv"><div id="pnCard"></div></div>
 
 <div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
@@ -690,7 +715,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
     const S = {
       N: 7, P: 2, K: 2, pieces: [], walls: new Map(), order: [], turn: 0,
       phase: 'place', sel: null, from: null, dir: null, over: false,
-      hammer: [], breaking: false,
+      hammer: [], breaking: false, tn: 0,
     };
     const nb = (i, d) => {
       const N = S.N, x = (i % N) + D[d][0], y = ((i / N) | 0) + D[d][1];
@@ -704,12 +729,15 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       const i = S.pieces[k].i, s = new Set();
       const free = j => j >= 0 && at(j) < 0;
       const go = (c, d) => { const j = nb(c, d); return j >= 0 && !S.walls.has(key(c, j)) ? j : -1; };
-      if (!S.pieces[k].sq) {
-        for (const v of [0, 2]) for (const h of [1, 3]) for (const [a, c] of [[v, h], [h, v]]) {
-          const m = go(i, a); if (m < 0) continue;
-          const j = go(m, c); if (free(j)) s.add(j);
+      if (S.pieces[k].sq) {
+        // สี่เหลี่ยม: ขึ้น/ลง/ซ้าย/ขวา 1-2 ช่อง (ห้ามทะลุกำแพง ห้ามผ่านหมาก)
+        for (let d = 0; d < 4; d++) {
+          const c = go(i, d); if (!free(c)) continue;
+          s.add(c);
+          const j = go(c, d); if (free(j)) s.add(j);
         }
       } else {
+        // วงกลม: เดินตรง 1 ช่อง แล้วบังคับเลี้ยว 1 ช่อง
         for (let d = 0; d < 4; d++) {
           const c = go(i, d); if (!free(c)) continue;
           for (const t of [(d + 1) % 4, (d + 3) % 4]) { const j = go(c, t); if (free(j)) s.add(j); }
@@ -729,7 +757,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       const i = S.pieces[S.sel].i;
       if (S.phase === 'move2') return turns(i, S.dir);
       const all = reach(S.sel);
-      if (!S.pieces[S.sel].sq || all[0] === i) return all;
+      if (S.pieces[S.sel].sq || all[0] === i) return all;
       const out = [];
       for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && turns(j, d).length) out.push(j); }
       return out;
@@ -738,20 +766,20 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       const seen = new Set(), out = [];
       for (let i = 0; i < S.N * S.N; i++) {
         if (seen.has(i)) continue;
-        const cells = [i], own = new Set(); seen.add(i);
+        const cells = [i], own = new Set(); let n = 0; seen.add(i);
         for (let h = 0; h < cells.length; h++) {
           const c = cells[h], k = at(c);
-          if (k >= 0) own.add(S.pieces[k].p);
+          if (k >= 0) { own.add(S.pieces[k].p); n++; }
           for (const d of sides(c)) { const j = nb(c, d); if (!seen.has(j)) { seen.add(j); cells.push(j); } }
         }
-        out.push({ cells, own: [...own] });
+        out.push({ cells, own: [...own], n });
       }
       return out;
     }
     const movable = p => S.pieces.some((q, k) => q.p === p && reach(k).length);
     function next() {
-      S.sel = null; S.breaking = false;
-      if (regions().every(r => r.own.length < 2)) { S.over = true; return; }
+      S.sel = null; S.breaking = false; S.tn++;
+      if (regions().every(r => r.n < 2)) { S.over = true; return; }
       do S.turn = (S.turn + 1) % S.P; while (!movable(S.turn));
       S.phase = 'pick';
     }
@@ -763,7 +791,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
     function init(p, k) {
       S.P = p; S.N = 5 + p; S.K = k; S.from = null; S.dir = null; S.pieces = []; S.walls = new Map(); S.order = [];
       for (let r = 0; r < k; r++) for (let q = 0; q < p; q++) S.order.push(r % 2 ? p - 1 - q : q);
-      S.turn = 0; S.phase = 'place'; S.sel = null; S.over = false; S.hammer = Array(p).fill(true); S.breaking = false;
+      S.turn = 0; S.phase = 'place'; S.sel = null; S.over = false; S.hammer = Array(p).fill(true); S.breaking = false; S.tn = 0;
     }
 
     // ---- การกระทำ (คืน true ถ้าสถานะเปลี่ยน) ----
@@ -787,7 +815,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       }
       if (S.phase === 'move' && targets().includes(i)) {
         S.pieces[S.sel].i = i; S.phase = 'wall';
-        if (S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
+        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
         return true;
       }
       return false;
@@ -816,7 +844,17 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
     function skip() {
       if (S.over || S.phase !== 'pick') return false;
       let n = 0; do S.turn = (S.turn + 1) % S.P; while (!movable(S.turn) && n++ < 9);
-      S.sel = null; S.breaking = false; return true;
+      S.sel = null; S.breaking = false; S.tn++; return true;
+    }
+    // หมดเวลา: สุ่มหมาก 1 ตัวของผู้เล่นที่ถึงตา แล้วสร้างกำแพง 1 อันจากตำแหน่งปัจจุบัน (ไม่เดิน) — เรียกจากเซิร์ฟเวอร์/หน้าเว็บ ไม่ผ่าน apply
+    function timeout() {
+      if (S.over || S.phase === 'place') return false;
+      S.breaking = false;
+      const c = []; S.pieces.forEach((q, k) => { if (q.p === S.turn && sides(q.i).length) c.push(k); });
+      if (!c.length) { next(); return true; }
+      const k = c[(Math.random() * c.length) | 0], q = S.pieces[k], ds = sides(q.i), d = ds[(Math.random() * ds.length) | 0];
+      S.walls.set(key(q.i, nb(q.i, d)), { i: q.i, d, p: S.turn });
+      next(); return true;
     }
     function apply(a) {
       if (!a || typeof a !== 'object') return false;
@@ -845,7 +883,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 
     // ---- บอท ----
     function rate(p) {
-      const rs = regions(), end = rs.every(r => r.own.length < 2); let v = 0;
+      const rs = regions(), end = rs.every(r => r.n < 2); let v = 0;
       const dist = mine => {
         const m = Array(S.N * S.N).fill(99), f = S.pieces.filter(q => (q.p === p) === mine).map(q => q.i);
         for (const i of f) m[i] = 0;
@@ -854,7 +892,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       };
       const me = dist(true), them = dist(false);
       for (const r of rs) {
-        if (r.own.length === 1) v += (r.own[0] === p ? 1 : -1) * r.cells.length;
+        if (r.n === 1) v += (r.own[0] === p ? 1 : -1) * r.cells.length;
         else if (r.own.length) for (const i of r.cells) v += 0.6 * Math.sign(them[i] - me[i]);
       }
       for (const q of S.pieces) v += (q.p === p ? 0.3 : -0.3) * sides(q.i).length;
@@ -889,7 +927,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
         if (m.s) S.walls.delete(m.s);
         q.i = m.to; S.walls.set(w, { i: m.to, d: m.d, p });
         let low = rate(p);
-        if (regions().some(r => r.own.length > 1)) {
+        if (regions().some(r => r.n > 1)) {
           low = 1e9;
           for (let n = 1; n < S.P && low === 1e9; n++) each((p + n) % S.P, () => { low = Math.min(low, rate(p)); return low - (m.s ? 4 : 0) <= high; });
           if (low === 1e9) low = rate(p);
@@ -925,15 +963,15 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
     const ser = () => ({
       N: S.N, P: S.P, K: S.K, pieces: S.pieces, walls: [...S.walls.entries()], order: S.order, turn: S.turn,
       phase: S.phase, sel: S.sel ?? null, from: S.from ?? null, dir: S.dir ?? null, over: S.over,
-      hammer: S.hammer, breaking: S.breaking,
+      hammer: S.hammer, breaking: S.breaking, tn: S.tn,
     });
     function load(g) {
       g = JSON.parse(JSON.stringify(g));
       S.N = g.N; S.P = g.P; S.K = g.K; S.pieces = g.pieces; S.walls = new Map(g.walls); S.order = g.order;
       S.turn = g.turn; S.phase = g.phase; S.sel = g.sel; S.from = g.from; S.dir = g.dir; S.over = g.over;
-      S.hammer = g.hammer; S.breaking = !!g.breaking;
+      S.hammer = g.hammer; S.breaking = !!g.breaking; S.tn = g.tn | 0;
     }
-    return { S, key, nb, at, sides, curP, reach, targets, regions, movable, breakable, init, tap, wall, breaking, smash, undo, skip, apply, result, think, botMove, ser, load };
+    return { S, key, nb, at, sides, curP, reach, targets, regions, movable, breakable, init, tap, wall, breaking, smash, undo, skip, apply, timeout, result, think, botMove, ser, load };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createGame, key };
@@ -2004,7 +2042,21 @@ applyLang();
   var COL = ['#ff6b5e', '#5b9bff', '#4cc27a', '#f2b632'], NAME = ['แดง', 'น้ำเงิน', 'เขียว', 'เหลือง'];
   var $ = function (id) { return document.getElementById(id); };
   var b = $('wB'), msg = $('wMsg'), np = $('wNp'), nk = $('wNk'), bot = $('wBot'), lv = $('wLv');
-  var timer = null, ON = null;
+  var timer = null, ON = null, clk = $('wClock'), tm = $('wTime');
+  var dl = 0, dlTn = -1;
+  function secs() { var v = Math.floor(+tm.value); return v >= 10 && v <= 300 ? v : 90; }
+  function clockTick() {
+    if (!clk) return;
+    var vis = !$('viewWall').hidden, now = Date.now();
+    if (S.over || S.phase === 'place' || (!ON && isBot())) { clk.textContent = ''; dl = 0; dlTn = -1; return; }
+    if (!ON && (dlTn !== S.tn || !dl)) { dlTn = S.tn; dl = now + secs() * 1000; }
+    if (!dl) { clk.textContent = ''; return; }
+    var left = Math.max(0, Math.ceil((dl - now) / 1000));
+    clk.textContent = '⏱ เหลือเวลา ' + left + ' วินาที';
+    clk.className = 'wclock' + (left <= 10 ? ' low' : '');
+    if (!ON && vis && now >= dl) { dl = 0; G.timeout(); draw(); }
+  }
+  setInterval(clockTick, 250);
   function isBot() { return !ON && !S.over && bot.checked && G.curP() !== 0; }
   function mine() { return ON ? (ON.you >= 0 && ON.you === G.curP() && !S.over) : !isBot(); }
   function act(a) {
@@ -2105,11 +2157,12 @@ applyLang();
       }
     }
   }
-  function start() { G.init(+np.value, +nk.value); draw(); }
+  function start() { G.init(+np.value, +nk.value); dl = 0; dlTn = -1; draw(); clockTick(); }
   $('wNew').onclick = start; np.onchange = nk.onchange = bot.onchange = start;
+  tm.onchange = function () { dl = 0; dlTn = -1; clockTick(); };
   (window.NETREG = window.NETREG || {}).wall = {
-    enter: function (r) { clearTimeout(timer); timer = null; ON = { you: r.you, names: [], stuck: false }; },
-    update: function (r) { ON = { you: r.you, names: r.seats.map(function (s) { return s.name; }), stuck: !!r.g.stuck }; G.load(r.g.game); draw(); },
+    enter: function (r) { clearTimeout(timer); timer = null; dl = 0; ON = { you: r.you, names: [], stuck: false }; },
+    update: function (r) { ON = { you: r.you, names: r.seats.map(function (s) { return s.name; }), stuck: !!r.g.stuck }; G.load(r.g.game); dl = (r.g.left != null && !S.over) ? Date.now() + r.g.left : 0; draw(); clockTick(); },
     exit: function () { ON = null; start(); }
   };
   window.WallGame = { G: G, start: start, draw: draw };
@@ -2543,7 +2596,7 @@ return { createGame };
   };
   var OPTS = {
     hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'chips', label: 'ชิปเริ่มต้น', num: [5, 200] }, { k: 'limitMin', label: 'ตัวเลขจำกัดต่ำสุด', num: [4, 20] }, { k: 'limitMax', label: 'ตัวเลขจำกัดสูงสุด', num: [4, 20] }, { k: 'ante', label: 'ชิปเริ่มต้นรอบ', num: [1, 10] }, { k: 'anteEvery', label: 'เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', num: [0, 20] }, { k: 'turn', label: 'เวลาต่อตา (วินาที)', num: [10, 120] }, { k: 'counter', label: 'แผงนับไพ่', sel: [[1, 'เปิด'], [0, 'ปิด']] }, { k: 'auto', label: 'ขีดไพ่อัตโนมัติ', sel: [[0, 'ปิด'], [1, 'เปิด']] }],
-    wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }],
+    wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }, { k: 'time', label: 'เวลาต่อตา (วินาที)', num: [10, 300] }],
     link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }, { k: 'minPath', label: 'ช่องขั้นต่ำต่อเส้น', num: [2, 30] }],
     poker: [{ k: 'secs', label: 'เวลาจำ (วินาที)', num: [5, 120] }, { k: 'pick', label: 'เวลาเลือก (วินาที)', num: [10, 120] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'target', label: 'แต้มเป้าหมาย', num: [1, 20] }],
   };
@@ -2771,6 +2824,9 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
+      'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ สี่เหลี่ยมเดินขึ้น/ลง/ซ้าย/ขวา 1–2 ช่อง วงกลมเดินตรง 1 ช่องแล้วเลี้ยว 1 ช่อง มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) หมดเวลาระบบสุ่มสร้างกำแพง 1 อัน และจบเกมเมื่อหมากทุกตัวถูกแยกออกจากกัน',
+      'ธีม Midnight เปลี่ยนเป็น Manga สีขาวดำแบบการ์ตูนมังงะ มีลายจุดสกรีนโทน เส้นขอบหนา และเงาแข็ง',
+      'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม (หิมะ เมฆ ใบไม้ ทราย)',
       'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และบางธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
       'Soul Link: เพิ่มปุ่ม "ดูกระดาน" ในหน้าต่างจบเกม เพื่อปิดหน้าต่างแล้วดูเส้นที่ลากไว้ได้',
       'ตัวละครหรือผู้เล่นที่กำลังถึงตาจะกะพริบ (Hit & Stay, Soul Link, เกมกำแพง) และหน้าต่าง Patch note กว้างขึ้น'
@@ -2826,7 +2882,7 @@ return { createGame };
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['rose', 'Rose', '#FFF1E4,#CB7087'], ['midnight', 'Midnight', '#0B132B,#5BC0BE'], ['berry', 'Berry', '#1D356D,#C23E73'], ['sky', 'Sky', '#F0EFE0,#4688BD'], ['earth', 'Earth', '#1F3123,#BE6C11'], ['sand', 'Sand', '#F9F8F6,#C9B59C'], ['christmas', 'Christmas', '#677E61,#BD4444']];
+  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['rose', 'Rose', '#FFF1E4,#CB7087'], ['manga', 'Manga', '#ffffff,#111111'], ['berry', 'Berry', '#1D356D,#C23E73'], ['sky', 'Sky', '#F0EFE0,#4688BD'], ['earth', 'Earth', '#1F3123,#BE6C11'], ['sand', 'Sand', '#F9F8F6,#C9B59C'], ['christmas', 'Christmas', '#677E61,#BD4444']];
   var TXT = {
     th: { title: 'ตั้งค่า', lang: 'ภาษา', theme: 'ธีม (หน้าเว็บ ไพ่ และกระดาน)', close: 'ปิด', btn: '⚙ ตั้งค่า' },
     en: { title: 'Settings', lang: 'Language', theme: 'Theme (page, cards and boards)', close: 'Close', btn: '⚙ Settings' }
@@ -2874,9 +2930,12 @@ return { createGame };
     }
     frame();
   }
-  function snowSync() { if (FX[theme]) { if (fxName !== theme) fxStart(theme); } else fxStop(); }
-  var theme = get('devilGamesTheme'); if (!THEMES.some(function (t) { return t[0] === theme; })) theme = '';
+  var fxEnabled = get('devilGamesFx') !== '0';
+  function snowSync() { if (FX[theme] && fxEnabled) { if (fxName !== theme) fxStart(theme); } else fxStop(); }
+  var theme = get('devilGamesTheme'); if (theme === 'midnight') theme = 'manga'; if (!THEMES.some(function (t) { return t[0] === theme; })) theme = '';
   setAttr('data-theme', theme); snowSync();
+  var fxBox = $('fxOn'); fxBox.checked = fxEnabled;
+  fxBox.addEventListener('change', function () { fxEnabled = fxBox.checked; put('devilGamesFx', fxEnabled ? '1' : '0'); snowSync(); });
   var box = $('themeBtns');
   THEMES.forEach(function (t) {
     var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0];
@@ -2921,6 +2980,8 @@ return { createGame };
   };
   /* regex rules (dynamic text), applied first */
   var RX = [
+    [/⏱ เหลือเวลา (\d+) วินาที/g, function (m, n) { return '⏱ ' + n + ' s left'; }],
+    [/เวลาต่อตา \(วินาที\)/g, function () { return 'Time per turn (s)'; }],
     [new RegExp('ตาฝั่ง' + C, 'g'), function (m, c) { return "Turn of " + COLORS[c]; }],
     [new RegExp('บอทฝั่ง' + C + 'กำลังคิด…', 'g'), function (m, c) { return 'Bot (' + COLORS[c] + ') is thinking…'; }],
     [new RegExp('ฝั่ง' + C + 'ชนะ!', 'g'), function (m, c) { return COLORS[c] + ' wins!'; }],
@@ -2945,15 +3006,17 @@ return { createGame };
     ['คุณกำลังดูอยู่ (ห้องเต็มหรือเริ่มเกมแล้ว)', 'You are watching (room full or game already started)'], ['คุณกำลังดูอยู่', 'You are watching'],
     ['รอ ', 'Waiting for '], ['กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9', 'Board: 2 players 7×7 · 3 players 8×8 · 4 players 9×9'],
     ['1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)', '1. Take turns placing pieces on empty cells until all are placed (the second round runs in reverse order).'],
-    ['2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพงหรือหยุดทับหมากอื่น',
-     '2. On your turn: pick a piece and you must move (you may stay put only when none of your pieces can move, by tapping the piece again). You cannot cross walls or stop on another piece.'],
-    ['● วงกลม: เฉียง 1 ช่อง (ต้องอ้อมมุมได้อย่างน้อยหนึ่งทางโดยไม่ติดกำแพง)', '● Circle: 1 cell diagonally (at least one way around the corner must be free of walls).'],
-    ['■ สี่เหลี่ยม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง', '■ Square: tap twice. The first tap moves 1 cell straight, the second forces a 1-cell turn.'],
+    ['2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพง ห้ามผ่านหรือหยุดทับหมากอื่น',
+     '2. On your turn: pick a piece and you must move (you may stay put only when none of your pieces can move, by tapping the piece again). You cannot cross walls, or pass through or stop on another piece.'],
+    ['■ สี่เหลี่ยม: เดินขึ้น/ลง/ซ้าย/ขวา ครั้งละ 1–2 ช่อง', '■ Square: moves up/down/left/right 1–2 cells at a time.'],
+    ['● วงกลม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง', '● Circle: tap twice. The first tap moves 1 cell straight, the second forces a 1-cell turn.'],
     ['3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน', '3. After moving you must place 1 wall on a side of the cell your piece stands on.'],
     ['🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ',
      '🔨 Each side may smash one wall per game, before moving on its own turn. Only a wall touching one of your pieces, with no piece on the other side, then move as usual.'],
-    ['4. จบเมื่อไม่มีพื้นที่ไหนมีหมากต่างสีอยู่ร่วมกัน นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด',
-     '4. The game ends when no region holds pieces of different colours. Count the cells each player controls; ties are broken by the largest single region.'],
+    ['⏱ มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) ถ้าหมดเวลา ระบบสุ่มหมากของคุณ 1 ตัว (สี่เหลี่ยมหรือวงกลม) แล้วสร้างกำแพง 1 อันที่ตำแหน่งปัจจุบัน โดยไม่เดินหมาก',
+     '⏱ You have a time limit per turn (adjustable, default 90 seconds). If time runs out, one of your pieces (square or circle) is picked at random and a wall is built at its current position, without moving the piece.'],
+    ['4. จบเมื่อหมากทุกตัวถูกแยกออกจากกัน (แต่ละพื้นที่มีหมากไม่เกิน 1 ตัว) นับช่องที่แต่ละคนครอง ถ้าเท่ากันวัดจากพื้นที่ผืนใหญ่สุด',
+     '4. The game ends when every piece is separated from every other piece (each region holds at most 1 piece). Count the cells each player controls; ties are broken by the largest single region.'],
     ['วางหมาก', 'Place a piece'], ['สี่เหลี่ยม', 'square'], ['วงกลม', 'circle'],
     /* Hit & Stay */
     ['สำรับไพ่ (35 ใบ)', 'Deck (35 cards)'],
@@ -3012,6 +3075,9 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
+    'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ': 'Wall Game: new rules. There are two piece types: the square moves up/down/left/right 1–2 cells, the circle moves 1 cell straight then turns 1 cell. Each turn has a time limit (adjustable, default 90 seconds); when it runs out a wall is built at random from one of your pieces, and the game ends when every piece is separated from every other piece.',
+    'ธีม Midnight เปลี่ยนเป็น Manga': 'The Midnight theme is now Manga: black and white like a manga page, with screentone dots, thick ink borders and hard shadows.',
+    'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: a switch to turn the theme effects (snow, clouds, leaves, sand) on or off.',
     'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, and some themes have background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
     'Soul Link: เพิ่มปุ่ม "ดูกระดาน"': 'Soul Link: a "View board" button in the game-over popup closes it so you can look at the paths you drew.',
     'ตัวละครหรือผู้เล่นที่กำลังถึงตา': 'The player whose turn it is now blinks (Hit & Stay, Soul Link, Wall Game), and the Patch note window is wider.',

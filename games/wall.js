@@ -7,7 +7,7 @@
     const S = {
       N: 7, P: 2, K: 2, pieces: [], walls: new Map(), order: [], turn: 0,
       phase: 'place', sel: null, from: null, dir: null, over: false,
-      hammer: [], breaking: false,
+      hammer: [], breaking: false, tn: 0,
     };
     const nb = (i, d) => {
       const N = S.N, x = (i % N) + D[d][0], y = ((i / N) | 0) + D[d][1];
@@ -21,12 +21,15 @@
       const i = S.pieces[k].i, s = new Set();
       const free = j => j >= 0 && at(j) < 0;
       const go = (c, d) => { const j = nb(c, d); return j >= 0 && !S.walls.has(key(c, j)) ? j : -1; };
-      if (!S.pieces[k].sq) {
-        for (const v of [0, 2]) for (const h of [1, 3]) for (const [a, c] of [[v, h], [h, v]]) {
-          const m = go(i, a); if (m < 0) continue;
-          const j = go(m, c); if (free(j)) s.add(j);
+      if (S.pieces[k].sq) {
+        // สี่เหลี่ยม: ขึ้น/ลง/ซ้าย/ขวา 1-2 ช่อง (ห้ามทะลุกำแพง ห้ามผ่านหมาก)
+        for (let d = 0; d < 4; d++) {
+          const c = go(i, d); if (!free(c)) continue;
+          s.add(c);
+          const j = go(c, d); if (free(j)) s.add(j);
         }
       } else {
+        // วงกลม: เดินตรง 1 ช่อง แล้วบังคับเลี้ยว 1 ช่อง
         for (let d = 0; d < 4; d++) {
           const c = go(i, d); if (!free(c)) continue;
           for (const t of [(d + 1) % 4, (d + 3) % 4]) { const j = go(c, t); if (free(j)) s.add(j); }
@@ -46,7 +49,7 @@
       const i = S.pieces[S.sel].i;
       if (S.phase === 'move2') return turns(i, S.dir);
       const all = reach(S.sel);
-      if (!S.pieces[S.sel].sq || all[0] === i) return all;
+      if (S.pieces[S.sel].sq || all[0] === i) return all;
       const out = [];
       for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && turns(j, d).length) out.push(j); }
       return out;
@@ -55,20 +58,20 @@
       const seen = new Set(), out = [];
       for (let i = 0; i < S.N * S.N; i++) {
         if (seen.has(i)) continue;
-        const cells = [i], own = new Set(); seen.add(i);
+        const cells = [i], own = new Set(); let n = 0; seen.add(i);
         for (let h = 0; h < cells.length; h++) {
           const c = cells[h], k = at(c);
-          if (k >= 0) own.add(S.pieces[k].p);
+          if (k >= 0) { own.add(S.pieces[k].p); n++; }
           for (const d of sides(c)) { const j = nb(c, d); if (!seen.has(j)) { seen.add(j); cells.push(j); } }
         }
-        out.push({ cells, own: [...own] });
+        out.push({ cells, own: [...own], n });
       }
       return out;
     }
     const movable = p => S.pieces.some((q, k) => q.p === p && reach(k).length);
     function next() {
-      S.sel = null; S.breaking = false;
-      if (regions().every(r => r.own.length < 2)) { S.over = true; return; }
+      S.sel = null; S.breaking = false; S.tn++;
+      if (regions().every(r => r.n < 2)) { S.over = true; return; }
       do S.turn = (S.turn + 1) % S.P; while (!movable(S.turn));
       S.phase = 'pick';
     }
@@ -80,7 +83,7 @@
     function init(p, k) {
       S.P = p; S.N = 5 + p; S.K = k; S.from = null; S.dir = null; S.pieces = []; S.walls = new Map(); S.order = [];
       for (let r = 0; r < k; r++) for (let q = 0; q < p; q++) S.order.push(r % 2 ? p - 1 - q : q);
-      S.turn = 0; S.phase = 'place'; S.sel = null; S.over = false; S.hammer = Array(p).fill(true); S.breaking = false;
+      S.turn = 0; S.phase = 'place'; S.sel = null; S.over = false; S.hammer = Array(p).fill(true); S.breaking = false; S.tn = 0;
     }
 
     // ---- การกระทำ (คืน true ถ้าสถานะเปลี่ยน) ----
@@ -104,7 +107,7 @@
       }
       if (S.phase === 'move' && targets().includes(i)) {
         S.pieces[S.sel].i = i; S.phase = 'wall';
-        if (S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
+        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
         return true;
       }
       return false;
@@ -133,7 +136,17 @@
     function skip() {
       if (S.over || S.phase !== 'pick') return false;
       let n = 0; do S.turn = (S.turn + 1) % S.P; while (!movable(S.turn) && n++ < 9);
-      S.sel = null; S.breaking = false; return true;
+      S.sel = null; S.breaking = false; S.tn++; return true;
+    }
+    // หมดเวลา: สุ่มหมาก 1 ตัวของผู้เล่นที่ถึงตา แล้วสร้างกำแพง 1 อันจากตำแหน่งปัจจุบัน (ไม่เดิน) — เรียกจากเซิร์ฟเวอร์/หน้าเว็บ ไม่ผ่าน apply
+    function timeout() {
+      if (S.over || S.phase === 'place') return false;
+      S.breaking = false;
+      const c = []; S.pieces.forEach((q, k) => { if (q.p === S.turn && sides(q.i).length) c.push(k); });
+      if (!c.length) { next(); return true; }
+      const k = c[(Math.random() * c.length) | 0], q = S.pieces[k], ds = sides(q.i), d = ds[(Math.random() * ds.length) | 0];
+      S.walls.set(key(q.i, nb(q.i, d)), { i: q.i, d, p: S.turn });
+      next(); return true;
     }
     function apply(a) {
       if (!a || typeof a !== 'object') return false;
@@ -162,7 +175,7 @@
 
     // ---- บอท ----
     function rate(p) {
-      const rs = regions(), end = rs.every(r => r.own.length < 2); let v = 0;
+      const rs = regions(), end = rs.every(r => r.n < 2); let v = 0;
       const dist = mine => {
         const m = Array(S.N * S.N).fill(99), f = S.pieces.filter(q => (q.p === p) === mine).map(q => q.i);
         for (const i of f) m[i] = 0;
@@ -171,7 +184,7 @@
       };
       const me = dist(true), them = dist(false);
       for (const r of rs) {
-        if (r.own.length === 1) v += (r.own[0] === p ? 1 : -1) * r.cells.length;
+        if (r.n === 1) v += (r.own[0] === p ? 1 : -1) * r.cells.length;
         else if (r.own.length) for (const i of r.cells) v += 0.6 * Math.sign(them[i] - me[i]);
       }
       for (const q of S.pieces) v += (q.p === p ? 0.3 : -0.3) * sides(q.i).length;
@@ -206,7 +219,7 @@
         if (m.s) S.walls.delete(m.s);
         q.i = m.to; S.walls.set(w, { i: m.to, d: m.d, p });
         let low = rate(p);
-        if (regions().some(r => r.own.length > 1)) {
+        if (regions().some(r => r.n > 1)) {
           low = 1e9;
           for (let n = 1; n < S.P && low === 1e9; n++) each((p + n) % S.P, () => { low = Math.min(low, rate(p)); return low - (m.s ? 4 : 0) <= high; });
           if (low === 1e9) low = rate(p);
@@ -242,15 +255,15 @@
     const ser = () => ({
       N: S.N, P: S.P, K: S.K, pieces: S.pieces, walls: [...S.walls.entries()], order: S.order, turn: S.turn,
       phase: S.phase, sel: S.sel ?? null, from: S.from ?? null, dir: S.dir ?? null, over: S.over,
-      hammer: S.hammer, breaking: S.breaking,
+      hammer: S.hammer, breaking: S.breaking, tn: S.tn,
     });
     function load(g) {
       g = JSON.parse(JSON.stringify(g));
       S.N = g.N; S.P = g.P; S.K = g.K; S.pieces = g.pieces; S.walls = new Map(g.walls); S.order = g.order;
       S.turn = g.turn; S.phase = g.phase; S.sel = g.sel; S.from = g.from; S.dir = g.dir; S.over = g.over;
-      S.hammer = g.hammer; S.breaking = !!g.breaking;
+      S.hammer = g.hammer; S.breaking = !!g.breaking; S.tn = g.tn | 0;
     }
-    return { S, key, nb, at, sides, curP, reach, targets, regions, movable, breakable, init, tap, wall, breaking, smash, undo, skip, apply, result, think, botMove, ser, load };
+    return { S, key, nb, at, sides, curP, reach, targets, regions, movable, breakable, init, tap, wall, breaking, smash, undo, skip, apply, timeout, result, think, botMove, ser, load };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createGame, key };
