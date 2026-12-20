@@ -623,7 +623,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 <details class="wallrules" open><summary>กติกา</summary>
 <div>กระดาน: 2 คน 7×7 · 3 คน 8×8 · 4 คน 9×9</div>
 <div>1. ผลัดกันวางหมากลงช่องว่างจนครบ (รอบที่สองเรียงย้อนกลับ)</div>
-<div>2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพง ห้ามผ่านหรือหยุดทับหมากอื่น<br>■ สี่เหลี่ยม: เดินขึ้น/ลง/ซ้าย/ขวา ครั้งละ 1–2 ช่อง<br>● วงกลม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง</div>
+<div>2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพง ห้ามผ่านหรือหยุดทับหมากอื่น<br>■ สี่เหลี่ยม: เดินขึ้น/ลง/ซ้าย/ขวา ครั้งละ 1–2 ช่อง<br>● วงกลม: เดินตรง 1 ช่อง แล้วจะเลี้ยวซ้าย/ขวาอีก 1 ช่องหรือหยุดเลยก็ได้ (ไม่บังคับเลี้ยว)</div>
 <div>3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน</div>
 <div>🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ</div>
 <div>⏱ มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) ถ้าหมดเวลา ระบบสุ่มหมากของคุณ 1 ตัว (สี่เหลี่ยมหรือวงกลม) แล้วสร้างกำแพง 1 อันที่ตำแหน่งปัจจุบัน โดยไม่เดินหมาก</div>
@@ -737,9 +737,10 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
           const j = go(c, d); if (free(j)) s.add(j);
         }
       } else {
-        // วงกลม: เดินตรง 1 ช่อง แล้วบังคับเลี้ยว 1 ช่อง
+        // วงกลม: เดินตรง 1 ช่อง แล้วเลี้ยว 1 ช่องหรือไม่ก็ได้ (ไม่บังคับเลี้ยว)
         for (let d = 0; d < 4; d++) {
           const c = go(i, d); if (!free(c)) continue;
+          s.add(c);
           for (const t of [(d + 1) % 4, (d + 3) % 4]) { const j = go(c, t); if (free(j)) s.add(j); }
         }
       }
@@ -755,11 +756,11 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
     function targets() {
       if (S.sel == null) return [];
       const i = S.pieces[S.sel].i;
-      if (S.phase === 'move2') return turns(i, S.dir);
+      if (S.phase === 'move2') return sides(i).length ? [i, ...turns(i, S.dir)] : turns(i, S.dir);
       const all = reach(S.sel);
       if (S.pieces[S.sel].sq || all[0] === i) return all;
       const out = [];
-      for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && turns(j, d).length) out.push(j); }
+      for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && (sides(j).length || turns(j, d).length)) out.push(j); }
       return out;
     }
     function regions() {
@@ -805,7 +806,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
         return true;
       }
       if (S.phase === 'move2') {
-        if (targets().includes(i)) { S.pieces[S.sel].i = i; S.phase = 'wall'; return true; }
+        if (targets().includes(i)) { S.pieces[S.sel].i = i; S.phase = 'wall'; return true; } // แตะช่องเดิม = หยุดที่นี่ (ไม่เลี้ยว)
         return false;
       }
       if (S.phase === 'wall') return false;
@@ -815,7 +816,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
       }
       if (S.phase === 'move' && targets().includes(i)) {
         S.pieces[S.sel].i = i; S.phase = 'wall';
-        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
+        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); if (turns(i, S.dir).length) S.phase = 'move2'; }
         return true;
       }
       return false;
@@ -2147,7 +2148,7 @@ applyLang();
       var r = G.result(), win = r.win.map(function (p) { return NAME[p]; });
       msg.textContent = (win.length > 1 ? 'เสมอ: ' + win.join(', ') : 'ฝั่ง' + win[0] + 'ชนะ!') + ' (' + r.sc.map(function (s) { return NAME[s.p] + ' ' + s.t; }).join(' · ') + ')';
     } else {
-      var T = { place: 'วางหมาก' + (((S.pieces.length / S.P) | 0) % 2 ? 'สี่เหลี่ยม' : 'วงกลม') + 'ลงช่องว่าง', pick: 'เลือกหมากของคุณ', move: 'แตะช่องสีเหลืองเพื่อเดิน', move2: 'เลี้ยว: แตะช่องสีเหลือง', wall: 'แตะเส้นประเพื่อวางกำแพง' };
+      var T = { place: 'วางหมาก' + (((S.pieces.length / S.P) | 0) % 2 ? 'สี่เหลี่ยม' : 'วงกลม') + 'ลงช่องว่าง', pick: 'เลือกหมากของคุณ', move: 'แตะช่องสีเหลืองเพื่อเดิน', move2: 'เลี้ยว: แตะช่องสีเหลือง หรือแตะช่องเดิมเพื่อหยุด', wall: 'แตะเส้นประเพื่อวางกำแพง' };
       if (isBot()) msg.textContent = 'บอทฝั่ง' + NAME[cur] + 'กำลังคิด…';
       else {
         msg.textContent = 'ตาฝั่ง' + NAME[cur] + ': ' + (S.breaking ? 'แตะกำแพงเส้นประที่ต้องการทุบ' : T[S.phase]) + ' ';
@@ -2824,7 +2825,7 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
-      'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ สี่เหลี่ยมเดินขึ้น/ลง/ซ้าย/ขวา 1–2 ช่อง วงกลมเดินตรง 1 ช่องแล้วเลี้ยว 1 ช่อง มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) หมดเวลาระบบสุ่มสร้างกำแพง 1 อัน และจบเกมเมื่อหมากทุกตัวถูกแยกออกจากกัน',
+      'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ สี่เหลี่ยมเดินขึ้น/ลง/ซ้าย/ขวา 1–2 ช่อง วงกลมเดินตรง 1 ช่องแล้วเลี้ยว 1 ช่องหรือหยุดก็ได้ มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) หมดเวลาระบบสุ่มสร้างกำแพง 1 อัน และจบเกมเมื่อหมากทุกตัวถูกแยกออกจากกัน',
       'ธีม Midnight เปลี่ยนเป็น Manga สีขาวดำแบบการ์ตูนมังงะ มีลายจุดสกรีนโทน เส้นขอบหนา และเงาแข็ง',
       'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม (หิมะ เมฆ ใบไม้ ทราย)',
       'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และบางธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
@@ -3000,7 +3001,7 @@ return { createGame };
     ['หมากต่อคน', 'Pieces each'], ['เล่นกับบอท', 'Play vs bot'], ['เริ่มเกมใหม่', 'New game'],
     ['วางหมากวงกลมลงช่องว่าง', 'place a circle piece on an empty cell'], ['วางหมากสี่เหลี่ยมลงช่องว่าง', 'place a square piece on an empty cell'],
     ['เลือกหมากของคุณ', 'select one of your pieces'], ['แตะช่องสีเหลืองเพื่อเดิน', 'tap a yellow cell to move'],
-    ['เลี้ยว: แตะช่องสีเหลือง', 'turn: tap a yellow cell'], ['แตะเส้นประเพื่อวางกำแพง', 'tap a dashed line to place a wall'],
+    ['เลี้ยว: แตะช่องสีเหลือง หรือแตะช่องเดิมเพื่อหยุด', 'turn: tap a yellow cell, or tap your current cell to stop'], ['แตะเส้นประเพื่อวางกำแพง', 'tap a dashed line to place a wall'],
     ['แตะกำแพงเส้นประที่ต้องการทุบ', 'tap the dashed wall you want to smash'], ['ย้อนการเดิน', 'Undo move'], ['ยกเลิก', 'Cancel'],
     ['🔨 ทุบกำแพง', '🔨 Smash wall'], ['ข้ามตาที่ค้าง', 'Skip stuck turn'], ['เสมอ: ', 'Draw: '], ['กลับห้องรอ / เล่นใหม่', 'Back to lobby / play again'],
     ['คุณกำลังดูอยู่ (ห้องเต็มหรือเริ่มเกมแล้ว)', 'You are watching (room full or game already started)'], ['คุณกำลังดูอยู่', 'You are watching'],
@@ -3009,7 +3010,7 @@ return { createGame };
     ['2. ตาของคุณ: เลือกหมาก แล้วต้องเดิน (อยู่ที่เดิมได้เฉพาะตอนที่หมากทุกตัวของคุณขยับไม่ได้ โดยแตะหมากซ้ำ) ห้ามทะลุกำแพง ห้ามผ่านหรือหยุดทับหมากอื่น',
      '2. On your turn: pick a piece and you must move (you may stay put only when none of your pieces can move, by tapping the piece again). You cannot cross walls, or pass through or stop on another piece.'],
     ['■ สี่เหลี่ยม: เดินขึ้น/ลง/ซ้าย/ขวา ครั้งละ 1–2 ช่อง', '■ Square: moves up/down/left/right 1–2 cells at a time.'],
-    ['● วงกลม: แตะเลือก 2 ครั้ง ครั้งแรกเดินตรง 1 ช่อง ครั้งที่สองบังคับเลี้ยว 1 ช่อง', '● Circle: tap twice. The first tap moves 1 cell straight, the second forces a 1-cell turn.'],
+    ['● วงกลม: เดินตรง 1 ช่อง แล้วจะเลี้ยวซ้าย/ขวาอีก 1 ช่องหรือหยุดเลยก็ได้ (ไม่บังคับเลี้ยว)', '● Circle: moves 1 cell straight, then may turn left/right 1 more cell or stop there (the turn is optional).'],
     ['3. เดินแล้วต้องวางกำแพง 1 ด้าน ติดกับช่องที่หมากยืน', '3. After moving you must place 1 wall on a side of the cell your piece stands on.'],
     ['🔨 แต่ละฝั่งทุบกำแพงได้ 1 ครั้งต่อเกม ทุบก่อนเดินในตาตัวเอง เฉพาะกำแพงที่ติดหมากของคุณ และช่องอีกด้านต้องไม่มีหมาก แล้วเดินต่อได้ตามปกติ',
      '🔨 Each side may smash one wall per game, before moving on its own turn. Only a wall touching one of your pieces, with no piece on the other side, then move as usual.'],
@@ -3075,7 +3076,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ': 'Wall Game: new rules. There are two piece types: the square moves up/down/left/right 1–2 cells, the circle moves 1 cell straight then turns 1 cell. Each turn has a time limit (adjustable, default 90 seconds); when it runs out a wall is built at random from one of your pieces, and the game ends when every piece is separated from every other piece.',
+    'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ': 'Wall Game: new rules. There are two piece types: the square moves up/down/left/right 1–2 cells, the circle moves 1 cell straight then may turn 1 cell or stop. Each turn has a time limit (adjustable, default 90 seconds); when it runs out a wall is built at random from one of your pieces, and the game ends when every piece is separated from every other piece.',
     'ธีม Midnight เปลี่ยนเป็น Manga': 'The Midnight theme is now Manga: black and white like a manga page, with screentone dots, thick ink borders and hard shadows.',
     'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: a switch to turn the theme effects (snow, clouds, leaves, sand) on or off.',
     'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, and some themes have background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',

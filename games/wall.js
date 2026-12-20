@@ -29,9 +29,10 @@
           const j = go(c, d); if (free(j)) s.add(j);
         }
       } else {
-        // วงกลม: เดินตรง 1 ช่อง แล้วบังคับเลี้ยว 1 ช่อง
+        // วงกลม: เดินตรง 1 ช่อง แล้วเลี้ยว 1 ช่องหรือไม่ก็ได้ (ไม่บังคับเลี้ยว)
         for (let d = 0; d < 4; d++) {
           const c = go(i, d); if (!free(c)) continue;
+          s.add(c);
           for (const t of [(d + 1) % 4, (d + 3) % 4]) { const j = go(c, t); if (free(j)) s.add(j); }
         }
       }
@@ -47,11 +48,11 @@
     function targets() {
       if (S.sel == null) return [];
       const i = S.pieces[S.sel].i;
-      if (S.phase === 'move2') return turns(i, S.dir);
+      if (S.phase === 'move2') return sides(i).length ? [i, ...turns(i, S.dir)] : turns(i, S.dir);
       const all = reach(S.sel);
       if (S.pieces[S.sel].sq || all[0] === i) return all;
       const out = [];
-      for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && turns(j, d).length) out.push(j); }
+      for (let d = 0; d < 4; d++) { const j = open1(i, d); if (j >= 0 && (sides(j).length || turns(j, d).length)) out.push(j); }
       return out;
     }
     function regions() {
@@ -97,7 +98,7 @@
         return true;
       }
       if (S.phase === 'move2') {
-        if (targets().includes(i)) { S.pieces[S.sel].i = i; S.phase = 'wall'; return true; }
+        if (targets().includes(i)) { S.pieces[S.sel].i = i; S.phase = 'wall'; return true; } // แตะช่องเดิม = หยุดที่นี่ (ไม่เลี้ยว)
         return false;
       }
       if (S.phase === 'wall') return false;
@@ -107,7 +108,7 @@
       }
       if (S.phase === 'move' && targets().includes(i)) {
         S.pieces[S.sel].i = i; S.phase = 'wall';
-        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); S.phase = 'move2'; }
+        if (!S.pieces[S.sel].sq && i !== S.from) { S.dir = [0, 1, 2, 3].find(d => nb(S.from, d) === i); if (turns(i, S.dir).length) S.phase = 'move2'; }
         return true;
       }
       return false;
