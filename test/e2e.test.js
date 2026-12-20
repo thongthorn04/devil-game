@@ -79,6 +79,18 @@ async function testWall() {
   }
   ok(h.last.g.game.phase !== 'place' && h.last.g.game.pieces.length === 4, 'wall: bot placed its pieces itself');
   h.ws.close();
+  // หมดเวลาต่อตา: สุ่มสร้างกำแพง 1 อัน หมากไม่ขยับ
+  const [x, y] = await room(2, 'wall', { K: 2, level: 0, time: 10 });
+  ok(x.last.opts.time === 10, 'wall: time option accepted');
+  x.send({ t: 'start' }); await sleep(100);
+  for (let n = 0; n < 8; n++) { const g = x.last.g.game; const c = (x.last.g.game.order[g.pieces.length]) === 0 ? x : y; const used = new Set(g.pieces.map(q => q.i)); let i = 0; while (used.has(i)) i++; c.send({ t: 'act', a: { op: 'tap', i } }); await sleep(60); }
+  const g0 = x.last.g.game;
+  ok(g0.phase === 'pick' && x.last.g.left > 8000 && x.last.g.left <= 10000, 'wall: turn clock running after placement');
+  const pos0 = g0.pieces.map(q => q.i).join(), turn0 = g0.turn;
+  await sleep(10600);
+  const g1 = x.last.g.game;
+  ok(g1.walls.length === 1 && g1.pieces.map(q => q.i).join() === pos0 && g1.turn !== turn0, 'wall: timeout builds one wall, pieces stay, turn passes');
+  [x, y].forEach(c => c.ws.close());
 }
 
 async function testLink() {
