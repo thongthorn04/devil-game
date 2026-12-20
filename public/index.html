@@ -393,7 +393,6 @@ details p{color:var(--mute);margin:8px 0 0}
 #setCard select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
 #setCard .pnx{align-self:center}
 #setCard input[type=checkbox]{width:22px;height:22px;accent-color:var(--p1);cursor:pointer}
-#setCard input[type=range]{width:55%;accent-color:var(--p1)}
 #themeBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
 #themeBtns button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:10px;font-size:.85rem}
 #themeBtns button[aria-pressed=true]{border-color:var(--p1);box-shadow:0 0 0 2px var(--p1)}
@@ -671,7 +670,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 </div>
 
 <div class="overlay" id="netOv"><div id="netCard"></div></div>
-<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><label class="srow"><span id="setFxL">เอฟเฟกต์ธีม</span><input type="checkbox" id="fxOn"></label><label class="srow"><span id="setMusL">เพลงพื้นหลัง</span><input type="checkbox" id="musOn"></label><label class="srow"><span id="setSfxL">เสียงตอนเล่น</span><input type="checkbox" id="sfxOn"></label><label class="srow"><span id="setVolL">ระดับเสียง</span><input type="range" id="volR" min="0" max="100" step="5"></label><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
+<div class="overlay" id="setOv"><div id="setCard"><h2 id="setTitle">ตั้งค่า</h2><label class="srow"><span id="setLangL">ภาษา</span><select id="langSel"><option value="th">ภาษาไทย</option><option value="en">English</option></select></label><div class="srow col"><span id="setThemeL">ธีมสี</span><div id="themeBtns"></div></div><label class="srow"><span id="setFxL">เอฟเฟกต์ธีม</span><input type="checkbox" id="fxOn"></label><button type="button" id="setClose" class="pnx">ปิด</button></div></div>
 <div class="overlay" id="pnOv"><div id="pnCard"></div></div>
 
 <div class="overlay" id="pkPop"><div class="pkpop" id="pkPopCard"></div></div>
@@ -2773,7 +2772,7 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
-      'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม เพลงพื้นหลัง (แต่ละธีมมีเพลงของตัวเอง) และเสียงตอนเล่น (เสียงกดปุ่ม วางหมาก ถึงตาคุณ จบเกม) พร้อมปรับระดับเสียงได้',
+      'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟเฟกต์ธีม (หิมะ เมฆ ใบไม้ ทราย)',
       'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และบางธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
       'Soul Link: เพิ่มปุ่ม "ดูกระดาน" ในหน้าต่างจบเกม เพื่อปิดหน้าต่างแล้วดูเส้นที่ลากไว้ได้',
       'ตัวละครหรือผู้เล่นที่กำลังถึงตาจะกะพริบ (Hit & Stay, Soul Link, เกมกำแพง) และหน้าต่าง Patch note กว้างขึ้น'
@@ -2912,106 +2911,6 @@ return { createGame };
 })();
 </script>
 <script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  var S = { sfx: get('devilGamesSfx') !== '0', mus: get('devilGamesMusic') === '1', vol: get('devilGamesVol') === '' ? 60 : Math.max(0, Math.min(100, +get('devilGamesVol') || 0)) };
-  var AC = null, master = null, musG = null, sfxG = null;
-  function ctx() {
-    if (!AC) {
-      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      AC = new C(); master = AC.createGain(); master.connect(AC.destination);
-      musG = AC.createGain(); musG.gain.value = 0.55; musG.connect(master);
-      sfxG = AC.createGain(); sfxG.gain.value = 0.9; sfxG.connect(master); vol();
-    }
-    if (AC.state === 'suspended') AC.resume();
-    return AC;
-  }
-  function vol() { if (master) master.gain.value = Math.pow(S.vol / 100, 2) * 0.7; }
-  function tone(f, t, d, type, v, dest, bell) {
-    var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.05);
-    if (bell) { var o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2.76; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(v * 0.35, t + 0.01); g2.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.5); o2.connect(g2); g2.connect(dest); o2.start(t); o2.stop(t + d * 0.5 + 0.05); }
-  }
-  var SFX = {
-    tap: [[700, 0, 0.05, 'triangle', 0.22]],
-    place: [[330, 0, 0.09, 'sine', 0.4], [495, 0.05, 0.12, 'sine', 0.3]],
-    turn: [[784, 0, 0.14, 'sine', 0.38], [1047, 0.11, 0.22, 'sine', 0.32]],
-    end: [[523, 0, 0.16, 'triangle', 0.35], [659, 0.15, 0.16, 'triangle', 0.35], [784, 0.3, 0.16, 'triangle', 0.35], [1047, 0.45, 0.4, 'triangle', 0.38]]
-  };
-  function play(name) {
-    if (!S.sfx || !SFX[name] || !ctx()) return;
-    var t0 = AC.currentTime + 0.01;
-    SFX[name].forEach(function (n) { tone(n[0], t0 + n[1], n[2], n[3], n[4], sfxG); });
-  }
-  /* background music: a soft generated loop, different for every theme */
-  var PENT = [0, 2, 4, 7, 9, 12, 14, 16], MIN = [0, 2, 3, 7, 8, 12, 14, 15], DES = [0, 1, 4, 5, 7, 8, 11, 12];
-  var C_I = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]];
-  /* one music style per theme: b = seconds per beat, w = wave, ch = chords, pat = arpeggio pattern (null = rest), o = octave shift, len = note length in beats, v = volume, bell = bell overtone, mel = chance of an extra melody note, sc = its scale */
-  var MUS = {
-    '': { b: 0.5, w: 'triangle', ch: C_I, pat: [0, 1, 2, 3, 2, 1, 2, 3], o: 0, len: 1.5, v: 0.11, bell: false, mel: 0, sc: PENT },
-    rose: { b: 0.56, w: 'sine', ch: [[-7, -3, 0, 5], [-5, -1, 2, 7], [-8, -5, -1, 4], [-3, 0, 4, 9]], pat: [0, 2, 1, 3, 2, 3, 1, 2], o: 12, len: 1.7, v: 0.1, bell: true, mel: 0.3, sc: PENT },
-    midnight: { b: 0.78, w: 'sine', ch: [[-3, 0, 4, 9], [2, 5, 9, 14], [-7, -3, 0, 5], [4, 8, 11, 16]], pat: [0, null, 2, null, 1, null, 3, null], o: 0, len: 2.6, v: 0.11, bell: false, mel: 0.25, sc: MIN },
-    berry: { b: 0.36, w: 'triangle', ch: [[0, 4, 7, 12], [-5, -1, 2, 7], [-3, 0, 4, 9], [-7, -3, 0, 5]], pat: [0, 2, 3, 2, 0, 3, 2, 1], o: 0, len: 1.1, v: 0.12, bell: true, mel: 0.2, sc: PENT },
-    sky: { b: 0.66, w: 'sine', ch: [[0, 4, 7, 11], [5, 9, 12, 16], [-5, -1, 2, 7], [-3, 0, 4, 9]], pat: [0, null, 1, null, 2, null, 3, null], o: 12, len: 3, v: 0.09, bell: true, mel: 0.45, sc: PENT },
-    earth: { b: 0.46, w: 'triangle', ch: [[-3, 0, 4, 9], [-5, -1, 2, 7], [0, 4, 7, 12], [-7, -3, 0, 5]], pat: [0, 1, 2, 1, 3, 1, 2, 1], o: 0, len: 0.9, v: 0.13, bell: false, mel: 0, sc: PENT },
-    sand: { b: 0.7, w: 'triangle', ch: [[2, 6, 9, 14], [2, 5, 9, 14], [1, 5, 8, 13], [2, 6, 9, 14]], pat: [0, null, null, 1, null, 2, null, null], o: 0, len: 2.2, v: 0.1, bell: false, mel: 0.5, sc: DES },
-    christmas: { b: 0.62, w: 'sine', ch: C_I, pat: [0, 1, 2, 3, 0, 1, 2, 3], o: 0, len: 1.6, v: 0.1, bell: true, mel: 0.55, sc: PENT }
-  };
-  var mTimer = 0, mNext = 0, mStep = 0;
-  function hz(semi) { return 261.63 * Math.pow(2, semi / 12); }
-  function bar() {
-    var m = MUS[document.documentElement.getAttribute('data-theme') || ''] || MUS[''], ch = m.ch[Math.floor(mStep / 8) % m.ch.length], i = mStep % 8, t = mNext, b = m.b;
-    if (i === 0) tone(hz(ch[0] - 12), t, b * 8, 'sine', 0.09, musG);
-    var n = m.pat[i]; if (n !== null) tone(hz(ch[n % ch.length] + m.o), t, b * m.len, m.w, m.v, musG, m.bell);
-    if (m.mel && Math.random() < m.mel) tone(hz(m.sc[Math.floor(Math.random() * m.sc.length)] + 12), t + b * 0.5, b * 1.6, 'sine', 0.08, musG, m.bell);
-    mNext += b; mStep++;
-  }
-  new MutationObserver(function () { mStep = 0; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  function musTick() { if (!AC) return; while (mNext < AC.currentTime + 0.5) bar(); }
-  function musStart() { if (mTimer || !ctx()) return; musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(0.0001, AC.currentTime); musG.gain.linearRampToValueAtTime(0.55, AC.currentTime + 1.2); mNext = AC.currentTime + 0.1; mTimer = setInterval(musTick, 120); }
-  function musStop() { if (!mTimer) return; clearInterval(mTimer); mTimer = 0; if (AC) { musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(musG.gain.value, AC.currentTime); musG.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.4); } }
-  function musSync() { if (S.mus) musStart(); else musStop(); }
-  /* settings controls */
-  var TX = {
-    th: { fx: 'เอฟเฟกต์ธีม', mus: 'เพลงพื้นหลัง', sfx: 'เสียงตอนเล่น', vol: 'ระดับเสียง' },
-    en: { fx: 'Theme effects', mus: 'Background music', sfx: 'Action sounds', vol: 'Volume' }
-  };
-  function labels() { var x = TX[document.documentElement.lang === 'en' ? 'en' : 'th']; $('setFxL').textContent = x.fx; $('setMusL').textContent = x.mus; $('setSfxL').textContent = x.sfx; $('setVolL').textContent = x.vol; }
-  $('musOn').checked = S.mus; $('sfxOn').checked = S.sfx; $('volR').value = S.vol;
-  $('musOn').addEventListener('change', function () { S.mus = $('musOn').checked; put('devilGamesMusic', S.mus ? '1' : '0'); musSync(); });
-  $('sfxOn').addEventListener('change', function () { S.sfx = $('sfxOn').checked; put('devilGamesSfx', S.sfx ? '1' : '0'); if (S.sfx) play('place'); });
-  $('volR').addEventListener('input', function () { S.vol = +$('volR').value; put('devilGamesVol', String(S.vol)); ctx(); vol(); });
-  $('volR').addEventListener('change', function () { play('place'); });
-  labels();
-  new MutationObserver(labels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  /* browsers only allow sound after a user gesture: start saved music on the first one */
-  function unlock() { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); if (S.mus || S.sfx) ctx(); musSync(); }
-  document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
-  document.addEventListener('visibilitychange', function () { if (!AC) return; if (document.hidden) AC.suspend(); else if (S.mus || S.sfx) AC.resume(); });
-  /* action sounds */
-  document.addEventListener('click', function (e) {
-    var t = e.target; if (!t || !t.closest || t.closest('#volR,#sfxOn,#musOn')) return;
-    if (t.closest('.view svg, #wB')) play('place');
-    else if (t.closest('button, .card, .hcard, .pc, [role="button"], select')) play('tap');
-  }, true);
-  if (window.TurnPill) {
-    var orig = window.TurnPill.set, was = {};
-    window.TurnPill.set = function (view, mine, who) {
-      var prev = was[view]; was[view] = mine === true;
-      var r = orig.apply(this, arguments);
-      if (mine === true && !prev && window.TurnPill.view === view && !document.hidden) play('turn');
-      return r;
-    };
-  }
-  var ov = $('overlay');
-  if (ov) { var shown = ov.classList.contains('show'); new MutationObserver(function () { var on = ov.classList.contains('show'); if (on && !shown) play('end'); shown = on; }).observe(ov, { attributes: true, attributeFilter: ['class'] }); }
-  window.GameSound = { play: play };
-})();
-</script>
-<script>
 /* English layer for the parts of the UI that are written in Thai (home menu, Wall, Hit & Stay, online panel, patch notes).
    Soul Link and Poker Memory have their own dictionaries. When the language is English, Thai text nodes and
    attributes are rewritten from this table (originals are kept so switching back restores them). */
@@ -3118,7 +3017,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: switches for theme effects, background music (each theme has its own tune) and action sounds (button taps, placing pieces, your turn, game end), plus a volume slider.',
+    'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: a switch to turn the theme effects (snow, clouds, leaves, sand) on or off.',
     'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, and some themes have background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
     'Soul Link: เพิ่มปุ่ม "ดูกระดาน"': 'Soul Link: a "View board" button in the game-over popup closes it so you can look at the paths you drew.',
     'ตัวละครหรือผู้เล่นที่กำลังถึงตา': 'The player whose turn it is now blinks (Hit & Stay, Soul Link, Wall Game), and the Patch note window is wider.',
