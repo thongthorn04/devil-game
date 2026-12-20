@@ -414,7 +414,12 @@ body[data-theme="christmas"] #viewHit{--hbg:#244a2d;--hpanel:#386641;--hline:#f2
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
 [data-theme="sand"]{--bg:#F9F8F6;--panel:#ffffff;--line:#D9CFC7;--text:#3b3128;--mute:#7b6a58;--p1:#8f7650;--p2:#b5651d;--bd-hd:#EFE9E3;--bd-on:#C9B59C;--bd-line:#D9CFC7;--bd-cell:#e6ddd5;--bd-a:#ffffff;--bd-b:#f5f1ed;--bd-block:#d8cdc2;--bd-mute:#7b6a58;--bd-text:#3b3128;--bd-whd:#EFE9E3;--bd-wcell:#ffffff;--sk-face:#ffffff;--sk-ink:#3b3128;--sk-red:#b5481f;--sk-edge:#C9B59C;--sk-back:repeating-linear-gradient(45deg,#C9B59C 0 6px,#b8a285 6px 12px);--sk-backfg:#F9F8F6;--sk-backedge:#D9CFC7;--sk-neg:#3b3128;--sk-negfg:#EFE9E3;color-scheme:light}
 body[data-theme="sand"] #viewHit{--hbg:#F9F8F6;--hpanel:#ffffff;--hline:#D9CFC7;--text:#3b3128;--mute:#7b6a58}
-body[data-theme="rose"] #viewHit .tablewrap,body[data-theme="sky"] #viewHit .tablewrap,body[data-theme="sand"] #viewHit .tablewrap{color:#efeeff;--text:#efeeff;--mute:#9aa0d6;--hpanel:#17193a;--hline:#2d3170}
+[data-theme="holly"]{--bg:#f1dec4;--panel:#f8ede0;--line:#a9b79a;--text:#2e3b2a;--mute:#5d7557;--p1:#bd4444;--p2:#677e61;--bd-hd:#e6d3b5;--bd-on:#bd4444;--bd-line:#c9b595;--bd-cell:#e8d5b8;--bd-a:#f8ede0;--bd-b:#f1dec4;--bd-block:#677e61;--bd-mute:#4f6549;--bd-text:#2e3b2a;--bd-whd:#e6d3b5;--bd-wcell:#f8ede0;--sk-face:#f8ede0;--sk-ink:#2e3b2a;--sk-red:#bd4444;--sk-edge:#73976a;--sk-back:repeating-linear-gradient(45deg,#73976a 0 6px,#677e61 6px 12px);--sk-backfg:#f1dec4;--sk-backedge:#677e61;--sk-neg:#2e3b2a;--sk-negfg:#f1dec4;color-scheme:light}
+body[data-theme="holly"] #viewHit{--hbg:#f1dec4;--hpanel:#f8ede0;--hline:#a9b79a;--text:#2e3b2a;--mute:#5d7557}
+[data-theme="meadow"]{--bg:#f2f2f2;--panel:#ffffff;--line:#cfdcc0;--text:#28331f;--mute:#567a3c;--p1:#cc5c5c;--p2:#689d4b;--bd-hd:#e4ecd8;--bd-on:#d96868;--bd-line:#cfdcc0;--bd-cell:#e6efdc;--bd-a:#ffffff;--bd-b:#f4f8ef;--bd-block:#91ae6e;--bd-mute:#4d6e36;--bd-text:#28331f;--bd-whd:#e4ecd8;--bd-wcell:#ffffff;--sk-face:#ffffff;--sk-ink:#28331f;--sk-red:#d96868;--sk-edge:#91ae6e;--sk-back:repeating-linear-gradient(45deg,#91ae6e 0 6px,#689d4b 6px 12px);--sk-backfg:#f2f2f2;--sk-backedge:#689d4b;--sk-neg:#28331f;--sk-negfg:#e4ecd8;color-scheme:light}
+body[data-theme="meadow"] #viewHit{--hbg:#f2f2f2;--hpanel:#ffffff;--hline:#cfdcc0;--text:#28331f;--mute:#567a3c}
+[data-theme="holly"] .tabs button[aria-selected="true"],[data-theme="holly"] button.primary,[data-theme="meadow"] .tabs button[aria-selected="true"],[data-theme="meadow"] button.primary{color:#fff}
+body[data-theme="rose"] #viewHit .tablewrap,body[data-theme="sky"] #viewHit .tablewrap,body[data-theme="sand"] #viewHit .tablewrap,body[data-theme="holly"] #viewHit .tablewrap,body[data-theme="meadow"] #viewHit .tablewrap{color:#efeeff;--text:#efeeff;--mute:#9aa0d6;--hpanel:#17193a;--hline:#2d3170}
 body[data-theme] .card:not(.down):not(.empty){background:var(--sk-face);color:var(--sk-ink);border-color:var(--sk-edge)}
 body[data-theme] .card.red:not(.down):not(.empty){color:var(--sk-red)}
 body[data-theme] .card.down{background:var(--sk-back);color:var(--sk-backfg);border-color:var(--sk-backedge)}
@@ -2770,7 +2775,7 @@ return { createGame };
   var APP_VERSION = '1.4.0';
   var NOTES = [
     { v: '1.4.0', d: '2026-12-20', items: [
-      'ธีมใหม่ Christmas (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
+      'ธีมใหม่ Christmas, Holly และ Meadow (เขียว แดง ครีม) เลือกได้ในเมนูตั้งค่า และบางธีมมีเอฟเฟกต์พื้นหลัง: Christmas หิมะตก, Sky เมฆลอย, Earth ใบไม้ร่วง, Sand ทรายปลิว (หยุดอัตโนมัติถ้าเปิดโหมดลดการเคลื่อนไหว)',
       'Soul Link: เพิ่มปุ่ม "ดูกระดาน" ในหน้าต่างจบเกม เพื่อปิดหน้าต่างแล้วดูเส้นที่ลากไว้ได้',
       'ตัวละครหรือผู้เล่นที่กำลังถึงตาจะกะพริบ (Hit & Stay, Soul Link, เกมกำแพง) และหน้าต่าง Patch note กว้างขึ้น'
     ] },
@@ -2825,7 +2830,7 @@ return { createGame };
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['rose', 'Rose', '#FFF1E4,#CB7087'], ['midnight', 'Midnight', '#0B132B,#5BC0BE'], ['berry', 'Berry', '#1D356D,#C23E73'], ['sky', 'Sky', '#F0EFE0,#4688BD'], ['earth', 'Earth', '#1F3123,#BE6C11'], ['sand', 'Sand', '#F9F8F6,#C9B59C'], ['christmas', 'Christmas', '#386641,#bc4749']];
+  var THEMES = [['', 'Dark', '#12142a,#5ad1c6'], ['rose', 'Rose', '#FFF1E4,#CB7087'], ['midnight', 'Midnight', '#0B132B,#5BC0BE'], ['berry', 'Berry', '#1D356D,#C23E73'], ['sky', 'Sky', '#F0EFE0,#4688BD'], ['earth', 'Earth', '#1F3123,#BE6C11'], ['sand', 'Sand', '#F9F8F6,#C9B59C'], ['christmas', 'Christmas', '#386641,#bc4749'], ['holly', 'Holly', '#f1dec4,#bd4444'], ['meadow', 'Meadow', '#f2f2f2,#689d4b']];
   var TXT = {
     th: { title: 'ตั้งค่า', lang: 'ภาษา', theme: 'ธีม (หน้าเว็บ ไพ่ และกระดาน)', close: 'ปิด', btn: '⚙ ตั้งค่า' },
     en: { title: 'Settings', lang: 'Language', theme: 'Theme (page, cards and boards)', close: 'Close', btn: '⚙ Settings' }
@@ -3011,7 +3016,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'ธีมใหม่ Christmas': 'New Christmas theme (green, red and cream) in the Settings menu, with background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
+    'ธีมใหม่ Christmas': 'New Christmas, Holly and Meadow themes (green, red and cream) in the Settings menu, and some themes have background effects: Christmas has falling snow, Sky drifting clouds, Earth falling leaves and Sand blowing sand (they stay still if reduced motion is on).',
     'Soul Link: เพิ่มปุ่ม "ดูกระดาน"': 'Soul Link: a "View board" button in the game-over popup closes it so you can look at the paths you drew.',
     'ตัวละครหรือผู้เล่นที่กำลังถึงตา': 'The player whose turn it is now blinks (Hit & Stay, Soul Link, Wall Game), and the Patch note window is wider.',
     'ปุ่ม Patch note กะพริบ': 'The Patch note button blinks with a red dot when there is a version you have not opened yet (remembered per browser, cleared once you open it).',
