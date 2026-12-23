@@ -136,7 +136,15 @@
       return mine[order[0]];                                          // ไม่มีทางชนะ → สละแก้วที่อ่อนที่สุด
     }
 
-    return { S, check, init, submit, choose, ackNext, forceAck, turnP, view, botSetup, botPick, SHADE, POS };
+    // หมดเวลา: ฝั่งที่ยังไม่ส่งเหรียญได้ชุดสุ่ม / ฝั่งที่ถึงตาเลือกได้แก้วสุ่ม (คืน true ถ้ามีอะไรเปลี่ยน)
+    function timeout() {
+      if (S.phase === 'setup') { let c = false; for (const p of [0, 1]) if (!S.ready[p]) c = submit(p, botSetup(0)) || c; return c; }
+      const p = turnP(); if (p < 0) return false;
+      const m = []; for (let i = 0; i < NC; i++) if (!S.used[p][i]) m.push(i);
+      return choose(p, m[(rand() * m.length) | 0]);
+    }
+
+    return { S, check, init, submit, choose, ackNext, forceAck, turnP, view, botSetup, botPick, timeout, SHADE, POS };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createGame, check, SHADE };

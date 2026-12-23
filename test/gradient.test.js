@@ -19,6 +19,11 @@ const h = G.S.hist[0]; ok(h.v[L] === G.S.cups[L][3] && h.v[F] === G.S.cups[F][6]
 ok(G.view(F).opLeft.join() === '2,2,2,0', 'gradient: used colour removed from opponent summary');
 G.ackNext(0); ok(G.S.phase === 'reveal', 'gradient: needs both acks'); G.ackNext(1);
 ok(G.S.phase === 'play' && G.S.round === 1 && G.S.leader === G.S.nextLeader, 'gradient: next round, winner leads');
+// หมดเวลา
+{ const g = createGame(); g.init(); g.submit(0, [0, 0, 1, 1, 2, 2, 3]); g.timeout();
+  ok(g.S.phase === 'play' && g.S.ready[1] && !require('../games/gradient.js').check(g.S.cups[1]), 'gradient: setup timeout fills a valid random set for the side not ready');
+  const t = g.turnP(); g.timeout(); ok(g.S.pick[t] != null && g.turnP() !== t, 'gradient: pick timeout chooses a random cup');
+  g.timeout(); ok(g.S.phase === 'reveal', 'gradient: both picks done -> reveal'); ok(!g.timeout(), 'gradient: no timeout action during reveal'); }
 // เล่นด้วยบอททั้งคู่จนจบแมตช์
 let matches = 0, draws = 0, maxGames = 0;
 for (let n = 0; n < 40; n++) {

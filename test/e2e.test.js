@@ -116,6 +116,17 @@ async function testGrad() {
   a.send({ t: 'act', op: 'ack' }); await sleep(40); ok(a.last.g.phase === 'reveal', 'grad: waits for both acks');
   b.send({ t: 'act', op: 'ack' }); await sleep(60); ok(a.last.g.phase === 'play' && a.last.g.round === 1, 'grad: next round after both acks');
   [a, b].forEach(c => c.ws.close()); await sleep(50);
+  // หมดเวลา: วางเหรียญสุ่มให้ และเลือกแก้วสุ่มให้
+  const [x, y] = await room(2, 'grad', { level: 1, tset: 5, tpick: 5 });
+  ok(x.last.opts.tset === 5 && x.last.opts.tpick === 5, 'grad: time options accepted');
+  x.send({ t: 'start' }); await sleep(80);
+  ok(x.last.g.left > 3000 && x.last.g.left <= 5000, 'grad: setup clock running (' + x.last.g.left + ' ms)');
+  x.send({ t: 'act', op: 'set', v: [0, 0, 1, 1, 2, 2, 3] }); await sleep(5600);
+  ok(x.last.g.phase === 'play' && y.last.g.cups && y.last.g.cups.length === 7, 'grad: setup timeout filled the idle side');
+  ok(x.last.g.left > 3000 && x.last.g.left <= 5000, 'grad: pick clock running');
+  await sleep(5600);
+  ok(x.last.g.myPick != null || x.last.g.opPick != null || x.last.g.hist.length > 0, 'grad: pick timeout chose a cup');
+  [x, y].forEach(c => c.ws.close()); await sleep(50);
   // เล่นกับบอทจนจบแมตช์ (คนกดต่อเอง)
   const [h] = await room(1, 'grad', { level: 1 });
   h.send({ t: 'addbot' }); await sleep(60); h.send({ t: 'start' }); await sleep(60);

@@ -675,9 +675,12 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 
   <div class="view" id="viewGrad" hidden><div class="wallbox gbox">
 <div class="wrow grow2"><label>บอท <select id="gLv"><option value="0">ง่าย</option><option value="1" selected>ยาก</option></select></label>
+<label>เวลาวางเหรียญ (วินาที) <input type="number" id="gTset" min="5" max="600" value="180" style="width:4.5em;font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 6px"></label>
+<label>เวลาเลือกแก้ว (วินาที) <input type="number" id="gTpick" min="5" max="300" value="120" style="width:4.5em;font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 6px"></label>
 <button type="button" id="gNew">เริ่มแมตช์ใหม่</button></div>
 <div class="gscore" id="gScore"></div>
 <div class="gmsg" id="gMsg" aria-live="polite"></div>
+<div class="wclock" id="gClock"></div>
 <div class="glab" id="gOpLab"></div><div class="grow" id="gOp"></div>
 <div class="gmid" id="gMid"></div>
 <div class="glab" id="gMeLab"></div><div class="grow" id="gMe"></div>
@@ -692,6 +695,7 @@ html[lang="en"] #viewHit .me .pc.hid::after{content:'Down'}
 <div>2. เลขแก้วทางขวาต้องมากกว่าหรือเท่ากับแก้วทางซ้ายเสมอ และผลรวมของทั้ง 7 ใบต้องไม่เกิน 30 ใส่เสร็จแล้วกดพร้อม เหรียญของคุณคนอื่นมองไม่เห็น</div>
 <div>3. เมื่อทั้งสองฝ่ายพร้อม ระบบสุ่มว่าใครเลือกก่อน ผู้เลือกก่อนเลือกแก้วของตัวเอง 1 ใบ อีกฝ่ายเห็นแค่สีของแก้วนั้น (ไม่รู้ว่าซ้ายหรือขวา) แล้วเลือกแก้วของตัวเอง 1 ใบ</div>
 <div>4. เปิดเหรียญทั้งสองใบ ใครเลขมากกว่าได้ 1 คะแนน เสมอไม่มีใครได้ แก้วที่เล่นแล้วใช้ไม่ได้อีก ผู้ที่ได้คะแนนเลือกก่อนในรอบถัดไป (ถ้าเสมอ คนเดิมเลือกก่อน)</div>
+<div>⏱ เวลา: วางเหรียญ 3 นาที เลือกแก้ว 2 นาทีต่อตา (ตั้งค่าได้) หมดเวลาระบบสุ่มให้ (วางเหรียญสุ่มชุดที่ถูกกติกา หรือสุ่มแก้ว 1 ใบ)</div>
 <div>5. เล่นครบ 7 รอบ ใครคะแนนมากกว่าชนะ 1 เกม (เสมอไม่นับ เล่นเกมใหม่) ใครชนะก่อน 2 เกมชนะแมตช์</div>
 </details></div>
 
@@ -2378,7 +2382,15 @@ applyLang();
       return mine[order[0]];                                          // ไม่มีทางชนะ → สละแก้วที่อ่อนที่สุด
     }
 
-    return { S, check, init, submit, choose, ackNext, forceAck, turnP, view, botSetup, botPick, SHADE, POS };
+    // หมดเวลา: ฝั่งที่ยังไม่ส่งเหรียญได้ชุดสุ่ม / ฝั่งที่ถึงตาเลือกได้แก้วสุ่ม (คืน true ถ้ามีอะไรเปลี่ยน)
+    function timeout() {
+      if (S.phase === 'setup') { let c = false; for (const p of [0, 1]) if (!S.ready[p]) c = submit(p, botSetup(0)) || c; return c; }
+      const p = turnP(); if (p < 0) return false;
+      const m = []; for (let i = 0; i < NC; i++) if (!S.used[p][i]) m.push(i);
+      return choose(p, m[(rand() * m.length) | 0]);
+    }
+
+    return { S, check, init, submit, choose, ackNext, forceAck, turnP, view, botSetup, botPick, timeout, SHADE, POS };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createGame, check, SHADE };
@@ -2390,7 +2402,7 @@ applyLang();
   'use strict';
   var GE = window.GradientEngine, $ = function (id) { return document.getElementById(id); };
   var G = GE.createGame(), ON = null, V = null, draft = [null, null, null, null, null, null, null], cur = 0, selCup = -1, errKey = '', botT = null, ackSent = '';
-  var YOU = 0, LV = $('gLv');
+  var YOU = 0, LV = $('gLv'), dl = 0, dlKey = '', gck = $('gClock');
   function L(th, en) { return document.documentElement.lang === 'en' ? en : th; }
   var NM = function (p) { return ON ? ((ON.names && ON.names[p]) || (p === 0 ? L('ผู้เล่น 1', 'Player 1') : L('ผู้เล่น 2', 'Player 2'))) : (p === YOU ? L('คุณ', 'You') : L('บอท', 'Bot')); };
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -2402,7 +2414,26 @@ applyLang();
   function doSet(vals) { if (ON) NET.send({ t: 'act', op: 'set', v: vals }); else { G.submit(YOU, vals); refresh(); } }
   function doPick(k) { if (ON) NET.send({ t: 'act', op: 'pick', k: k }); else { G.choose(YOU, k); selCup = -1; refresh(); } }
   function doAck() { if (ON) NET.send({ t: 'act', op: 'ack' }); else { G.ackNext(YOU); refresh(); } }
-  function refresh() { V = G.view(YOU); draw(); botSched(); }
+  function refresh() { V = G.view(YOU); draw(); botSched(); clockTick(); }
+  function secs(id, d) { var x = Math.floor(+$(id).value); return x >= 5 ? x : d; }
+  function clockTick() {
+    if (!gck || !V) return;
+    var now = Date.now(), vis = !$('viewGrad').hidden, ph = V.phase;
+    if (ON) {
+      if (V.left == null || (ph !== 'setup' && ph !== 'play')) { gck.textContent = ''; return; }
+      if (dlKey !== 'on' + V.game + ph + V.round + V.turn + (V.left > 0)) { dlKey = 'on' + V.game + ph + V.round + V.turn + (V.left > 0); dl = now + V.left; }
+    } else {
+      var key = ph === 'setup' ? 's' + V.game : ph === 'play' ? 'p' + V.game + V.round + V.turn : '';
+      if (!key) { gck.textContent = ''; dlKey = ''; dl = 0; return; }
+      if (key !== dlKey) { dlKey = key; dl = now + 1000 * (ph === 'setup' ? secs('gTset', 180) : secs('gTpick', 120)); }
+      if (!vis) { dl += 250; return; }
+      if (now >= dl) { dlKey = ''; G.timeout(); refresh(); return; }
+    }
+    var left = Math.max(0, Math.ceil((dl - now) / 1000)), mine = ph === 'setup' ? !V.ready[V.you < 0 ? 0 : V.you] : V.turn === V.you;
+    gck.textContent = '⏱ ' + (mine ? L('เหลือเวลา ', 'Time left ') : L('เวลาของอีกฝ่าย ', 'Their time ')) + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+    gck.className = 'wclock' + (mine && left <= 10 ? ' low' : '');
+  }
+  setInterval(clockTick, 250);
   function botSched() {
     clearTimeout(botT); botT = null;
     if (ON || $('viewGrad').hidden) return;
@@ -2412,7 +2443,7 @@ applyLang();
     else if ((S.phase === 'reveal' || S.phase === 'gameEnd') && !S.ack[1]) doIt = function () { G.ackNext(1); };
     if (doIt) botT = setTimeout(function () { botT = null; doIt(); refresh(); }, 750);
   }
-  function newMatch() { G.init(); draft = [null, null, null, null, null, null, null]; cur = 0; selCup = -1; V = G.view(YOU); draw(); botSched(); }
+  function newMatch() { G.init(); draft = [null, null, null, null, null, null, null]; cur = 0; selCup = -1; dlKey = ''; V = G.view(YOU); draw(); botSched(); clockTick(); }
 
   /* ---------- วาดหน้าจอ ---------- */
   function draw() {
@@ -2428,8 +2459,7 @@ applyLang();
     var mt = false, who = '';
     $('gOpLab').textContent = NM(op) + L(' (เห็นแค่สี)', ' (colours only)'); $('gMeLab').textContent = spec ? '' : L('แก้วของคุณ', 'Your cups') + (v.phase === 'setup' ? L(' — วางเหรียญ', ' — place your coins') : '');
     // แก้วของอีกฝ่าย: จัดเป็นกลุ่มตามสี เพราะไม่รู้ว่าซ้ายหรือขวา
-    var seen = [0, 0, 0, 0];
-    for (var oi = 0; oi < 7; oi++) { var os = GE.SHADE[oi], on = seen[os]++, here = on < v.opLeft[os]; opR.appendChild(cup(os, '?', 'q' + (here ? '' : ' used') + (here && v.opPick === os ? ' open' : ''))); }
+    for (var oi = 0; oi < 7; oi++) { var os = GE.SHADE[oi]; opR.appendChild(cup(os, '?', 'q' + (v.opPick === os ? ' open' : ''))); }
     if (v.opPick != null) $('gOpLab').textContent = NM(op) + L(' เลือกแก้วสีนี้แล้ว (ไฟล้อมรอบ)', ' has picked the highlighted colour');
     var turn = v.turn;
     if (v.phase === 'setup') drawSetup(v, you, spec, msg, meR, tray, act, err);
@@ -2523,7 +2553,7 @@ applyLang();
       ON = { you: r.you, names: r.seats.map(function (s) { return s.name; }) }; V = r.g;
       if (V.phase === 'setup' && prev !== 'setup' + V.game) { draft = [null, null, null, null, null, null, null]; cur = 0; }
       if (V.phase !== 'play' || V.myPick != null) selCup = -1;
-      draw();
+      draw(); clockTick();
     },
     exit: function () { ON = null; newMatch(); }
   };
@@ -2957,7 +2987,7 @@ return { createGame };
     poker: { title: 'Poker Memory', tab: 'tabPoker', desc: '2–6 คน · จำไพ่ 16 ใบ เลือก 2 ใบ' },
   };
   var OPTS = {
-    grad: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }],
+    grad: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'tset', label: 'เวลาวางเหรียญ (วินาที)', num: [5, 600] }, { k: 'tpick', label: 'เวลาเลือกแก้ว (วินาที)', num: [5, 300] }],
     hit: [{ k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'ยาก']] }, { k: 'chips', label: 'ชิปเริ่มต้น', num: [5, 200] }, { k: 'limitMin', label: 'ตัวเลขจำกัดต่ำสุด', num: [4, 20] }, { k: 'limitMax', label: 'ตัวเลขจำกัดสูงสุด', num: [4, 20] }, { k: 'ante', label: 'ชิปเริ่มต้นรอบ', num: [1, 10] }, { k: 'anteEvery', label: 'เพิ่มชิปรอบทุก (0=ไม่เพิ่ม)', num: [0, 20] }, { k: 'turn', label: 'เวลาต่อตา (วินาที)', num: [10, 120] }, { k: 'counter', label: 'แผงนับไพ่', sel: [[1, 'เปิด'], [0, 'ปิด']] }, { k: 'auto', label: 'ขีดไพ่อัตโนมัติ', sel: [[0, 'ปิด'], [1, 'เปิด']] }],
     wall: [{ k: 'K', label: 'หมากต่อคน', sel: [[2, '2'], [3, '3'], [4, '4']] }, { k: 'level', label: 'ระดับบอท', sel: [[0, 'ง่าย'], [1, 'กลาง'], [2, 'ยาก']] }, { k: 'time', label: 'เวลาต่อตา (วินาที)', num: [10, 300] }],
     link: [{ k: 'size', label: 'ขนาดกระดาน', num: [5, 20] }, { k: 'pairs', label: 'คู่ตัวอักษร', num: [1, 26] }, { k: 'place', label: 'เวลาวาง (วินาที)', num: [10, 600] }, { k: 'verify', label: 'เวลาพิสูจน์ (วินาที)', num: [30, 900] }, { k: 'minPath', label: 'ช่องขั้นต่ำต่อเส้น', num: [2, 30] }],
@@ -3187,7 +3217,7 @@ return { createGame };
   var APP_VERSION = '1.5.0';
   var NOTES = [
     { v: '1.5.0', d: '2026-12-23', items: [
-      'เกมใหม่ "ไล่สี" (ชื่อชั่วคราว) 2 คน: ใส่เหรียญเลข 0–9 ลงแก้ว 7 ใบที่ไล่เฉดสี แล้วผลัดกันเลือกแก้วเปิดสู้กัน เล่นได้ทั้งออนไลน์และออฟไลน์กับบอท ชนะ 2 ใน 3 เกม',
+      'เกมใหม่ "ไล่สี" (ชื่อชั่วคราว) 2 คน: ใส่เหรียญเลข 0–9 ลงแก้ว 7 ใบที่ไล่เฉดสี แล้วผลัดกันเลือกแก้วเปิดสู้กัน เล่นได้ทั้งออนไลน์และออฟไลน์กับบอท ชนะ 2 ใน 3 เกม มีเวลาวางเหรียญ 3 นาที เลือกแก้ว 2 นาที (ตั้งค่าได้)',
     ] },
     { v: '1.4.0', d: '2026-12-20', items: [
       'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ สี่เหลี่ยมเดินขึ้น/ลง/ซ้าย/ขวา 1–2 ช่อง วงกลมเดินตรง 1 ช่องแล้วเลี้ยว 1 ช่องหรือหยุดก็ได้ มีเวลาคิดต่อตา (ตั้งค่าได้ เริ่มต้น 90 วินาที) หมดเวลาระบบสุ่มสร้างกำแพง 1 อัน และจบเกมเมื่อหมากทุกตัวถูกแยกออกจากกัน',
@@ -3392,6 +3422,9 @@ return { createGame };
     ['3. เมื่อทั้งสองฝ่ายพร้อม ระบบสุ่มว่าใครเลือกก่อน ผู้เลือกก่อนเลือกแก้วของตัวเอง 1 ใบ อีกฝ่ายเห็นแค่สีของแก้วนั้น (ไม่รู้ว่าซ้ายหรือขวา) แล้วเลือกแก้วของตัวเอง 1 ใบ', '3. When both sides are ready, a random player picks first. They choose 1 of their cups; the other player sees only that cup\'s colour (not whether it is left or right) and then chooses 1 of their own cups.'],
     ['4. เปิดเหรียญทั้งสองใบ ใครเลขมากกว่าได้ 1 คะแนน เสมอไม่มีใครได้ แก้วที่เล่นแล้วใช้ไม่ได้อีก ผู้ที่ได้คะแนนเลือกก่อนในรอบถัดไป (ถ้าเสมอ คนเดิมเลือกก่อน)', '4. Both coins are revealed. The higher number scores 1 point; a tie scores nothing. Played cups cannot be used again. The player who scored picks first next round (after a tie, the same player picks first).'],
     ['5. เล่นครบ 7 รอบ ใครคะแนนมากกว่าชนะ 1 เกม (เสมอไม่นับ เล่นเกมใหม่) ใครชนะก่อน 2 เกมชนะแมตช์', '5. After 7 rounds the player with more points wins the game (a draw does not count and a new game is played). First to win 2 games wins the match.'],
+    ['เวลาวางเหรียญ (วินาที)', 'Coin placement time (s)'],
+    ['เวลาเลือกแก้ว (วินาที)', 'Cup pick time (s)'],
+    ['⏱ เวลา: วางเหรียญ 3 นาที เลือกแก้ว 2 นาทีต่อตา (ตั้งค่าได้) หมดเวลาระบบสุ่มให้ (วางเหรียญสุ่มชุดที่ถูกกติกา หรือสุ่มแก้ว 1 ใบ)', '⏱ Time limits: 3 minutes to place the coins and 2 minutes per turn to pick a cup (adjustable). When time runs out the game chooses at random for you (a random valid set of coins, or one random cup).'],
     ['วางหมาก', 'Place a piece'], ['สี่เหลี่ยม', 'square'], ['วงกลม', 'circle'],
     /* Hit & Stay */
     ['สำรับไพ่ (35 ใบ)', 'Deck (35 cards)'],
@@ -3450,7 +3483,7 @@ return { createGame };
   ];
   /* patch notes (whole bullet text) */
   var NOTES = {
-    'เกมใหม่ "ไล่สี" (ชื่อชั่วคราว)': 'New game "Gradient" (working title) for 2 players: put coins 0–9 into 7 shaded cups, then take turns picking a cup and revealing to duel. Play online or offline against a bot; first to win 2 games wins the match.',
+    'เกมใหม่ "ไล่สี" (ชื่อชั่วคราว)': 'New game "Gradient" (working title) for 2 players: put coins 0–9 into 7 shaded cups, then take turns picking a cup and revealing to duel. Play online or offline against a bot; first to win 2 games wins the match. Time limits: 3 minutes to place coins and 2 minutes to pick a cup (adjustable).',
     'เกมกำแพง: กติกาใหม่ หมากมี 2 แบบ': 'Wall Game: new rules. There are two piece types: the square moves up/down/left/right 1–2 cells, the circle moves 1 cell straight then may turn 1 cell or stop. Each turn has a time limit (adjustable, default 90 seconds); when it runs out a wall is built at random from one of your pieces, and the game ends when every piece is separated from every other piece.',
     'ธีม Midnight เปลี่ยนเป็น Manga': 'The Midnight theme is now Manga: black and white like a manga page, with screentone dots, thick ink borders and hard shadows.',
     'ตั้งค่า: เพิ่มปุ่มเปิด/ปิดเอฟ': 'Settings: a switch to turn the theme effects (snow, clouds, leaves, sand) on or off.',
