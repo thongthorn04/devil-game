@@ -1,5 +1,5 @@
 'use strict';
-// เซิร์ฟเวอร์เกมออนไลน์รวม: Hit & Stay · เกมกำแพง · Soul Link · Poker Memory
+// เซิร์ฟเวอร์เกมออนไลน์รวม: Hit & Stay · เกมกำแพง · Soul Link · Poker Memory · ไล่สี
 // ห้องละ 1 เกม สร้างด้วยรหัส 4 ตัว เชิญเพื่อนด้วยลิงก์ /?r=CODE
 // เซิร์ฟเวอร์เป็นผู้ตัดสินกติกาและถือข้อมูลลับ (ไพ่คว่ำ) ไคลเอนต์ได้เฉพาะมุมมองของตัวเอง
 const http = require('http');
@@ -10,7 +10,7 @@ const { WebSocketServer } = require('ws');
 
 const ADAPTERS = {
   hit: require('./adapters/hit'), wall: require('./adapters/wall'),
-  link: require('./adapters/link'), poker: require('./adapters/poker'),
+  link: require('./adapters/link'), poker: require('./adapters/poker'), grad: require('./adapters/grad'),
 };
 
 const PORT = process.env.PORT !== undefined ? +process.env.PORT : 3000;
