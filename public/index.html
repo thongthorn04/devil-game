@@ -2469,7 +2469,7 @@ applyLang();
     var side = function (p, rev) {
       var s = h('div', 'gside' + (v.phase === 'play' && v.turn === p ? ' on' : '') + (rev ? ' rev' : '')), pips = h('span', 'gpips');
       for (var n = 0; n < 2; n++) pips.appendChild(h('i', 'gpip' + (n < v.wins[p] ? ' f' : '')));
-      s.appendChild(h('b', null, NM(p))); s.appendChild(pips); return s;
+      s.appendChild(pips); s.appendChild(h('b', null, NM(p))); return s;   // แท่งอยู่นอกสุด ชื่ออยู่ติดคะแนน
     };
     row.appendChild(side(you, false));
     row.appendChild(h('span', 'gpts', v.score[you] + ' – ' + v.score[op]));
