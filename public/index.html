@@ -98,13 +98,15 @@ details p{color:var(--mute);margin:8px 0 0}
 .gbox button{padding:6px 12px;border-radius:8px}
 .gscore{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;font-size:14px;color:var(--mute)}
 .gsinfo{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
-.gsrow{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:8px;border:1px solid transparent}
-.gsrow.on{border-color:var(--p1)}
-.gsrow b{color:var(--text);min-width:4.5em}
+.gsrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gside{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;border:1px solid transparent}
+.gside.rev{flex-direction:row-reverse}
+.gside.on{border-color:var(--p1)}
+.gside b{color:var(--text)}
 .gpips{display:flex;gap:5px}
 .gpip{display:block;width:14px;height:28px;border-radius:4px;border:2px solid var(--p1);background:transparent;box-sizing:border-box}
 .gpip.f{background:var(--p1)}
-.gpts{margin-left:auto;font:700 24px var(--display);color:var(--text)}
+.gpts{font:700 28px var(--display);color:var(--text);white-space:nowrap}
 .gmsg{margin:8px 0;font-weight:700;min-height:44px}
 .gmsg button{margin-left:6px}
 .glab{font-size:13px;color:var(--mute);margin:10px 0 4px}
@@ -2463,11 +2465,16 @@ applyLang();
     var info = h('div', 'gsinfo'); info.appendChild(h('span', null, L('เกมที่ ', 'Game ') + v.game + ' · ' + (v.phase === 'setup' ? L('วางเหรียญ', 'Place coins') : v.phase === 'matchEnd' ? L('จบแมตช์', 'Match over') : L('รอบ ', 'Round ') + Math.min(v.round + 1, 7) + '/7')));
     info.appendChild(h('span', null, L('แท่ง = เกมที่ชนะ (ครบ 2 ชนะแมตช์) · เลข = คะแนนในเกมนี้', 'Bars = games won (2 wins the match) · number = points this game')));
     score.appendChild(info);
-    [you, op].forEach(function (p) {
-      var row = h('div', 'gsrow' + (v.phase === 'play' && v.turn === p ? ' on' : '')); row.appendChild(h('b', null, NM(p)));
-      var pips = h('span', 'gpips'); for (var n = 0; n < 2; n++) pips.appendChild(h('i', 'gpip' + (n < v.wins[p] ? ' f' : '')));
-      row.appendChild(pips); row.appendChild(h('span', 'gpts', String(v.score[p]))); score.appendChild(row);
-    });
+    var row = h('div', 'gsrow');
+    var side = function (p, rev) {
+      var s = h('div', 'gside' + (v.phase === 'play' && v.turn === p ? ' on' : '') + (rev ? ' rev' : '')), pips = h('span', 'gpips');
+      for (var n = 0; n < 2; n++) pips.appendChild(h('i', 'gpip' + (n < v.wins[p] ? ' f' : '')));
+      s.appendChild(h('b', null, NM(p))); s.appendChild(pips); return s;
+    };
+    row.appendChild(side(you, false));
+    row.appendChild(h('span', 'gpts', v.score[you] + ' – ' + v.score[op]));
+    row.appendChild(side(op, true));
+    score.appendChild(row);
     var mt = false, who = '';
     $('gOpLab').textContent = NM(op) + L(' (เห็นแค่สี)', ' (colours only)'); $('gMeLab').textContent = spec ? '' : L('แก้วของคุณ', 'Your cups') + (v.phase === 'setup' ? L(' — วางเหรียญ', ' — place your coins') : '');
     // แก้วของอีกฝ่าย: จัดเป็นกลุ่มตามสี เพราะไม่รู้ว่าซ้ายหรือขวา
