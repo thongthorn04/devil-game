@@ -108,7 +108,7 @@ details p{color:var(--mute);margin:8px 0 0}
 .gcup.sel{outline:3px solid var(--p1);transform:translateY(-6px)}
 .gcup.used{opacity:.25}
 .gcup.open{box-shadow:0 0 0 3px var(--p2)}
-.gcup.q{font-size:18px;opacity:.9}
+.gcup.q{font-size:18px}.gcup.q.used{opacity:.25}
 .gcup .gb{position:absolute;bottom:-17px;font:600 11px var(--body);color:var(--mute)}
 .gtray{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .gcoin{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--text);font:700 18px var(--display);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
@@ -2428,7 +2428,8 @@ applyLang();
     var mt = false, who = '';
     $('gOpLab').textContent = NM(op) + L(' (เห็นแค่สี)', ' (colours only)'); $('gMeLab').textContent = spec ? '' : L('แก้วของคุณ', 'Your cups') + (v.phase === 'setup' ? L(' — วางเหรียญ', ' — place your coins') : '');
     // แก้วของอีกฝ่าย: จัดเป็นกลุ่มตามสี เพราะไม่รู้ว่าซ้ายหรือขวา
-    for (var s = 0; s < 4; s++) { for (var k = 0; k < v.opLeft[s]; k++) opR.appendChild(cup(s, '?', 'q' + (v.opPick === s && k === 0 ? ' open' : ''))); }
+    var seen = [0, 0, 0, 0];
+    for (var oi = 0; oi < 7; oi++) { var os = GE.SHADE[oi], on = seen[os]++, here = on < v.opLeft[os]; opR.appendChild(cup(os, '?', 'q' + (here ? '' : ' used') + (here && v.opPick === os ? ' open' : ''))); }
     if (v.opPick != null) $('gOpLab').textContent = NM(op) + L(' เลือกแก้วสีนี้แล้ว (ไฟล้อมรอบ)', ' has picked the highlighted colour');
     var turn = v.turn;
     if (v.phase === 'setup') drawSetup(v, you, spec, msg, meR, tray, act, err);
