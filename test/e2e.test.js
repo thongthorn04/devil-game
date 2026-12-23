@@ -1,7 +1,7 @@
 'use strict';
 // ทดสอบจริงผ่าน WebSocket: สร้างห้อง/เข้าห้อง/เล่นจบ ครบทั้ง 4 เกม (รัน: npm test)
 process.env.PORT = '0'; process.env.TURN_MS = '1500'; process.env.OFFLINE_MS = '100'; process.env.BOT_MS = '10';
-process.env.NEXT_MS = '60'; process.env.WALL_BOT_MS = '10'; process.env.POKER_RESULT_MS = '400'; process.env.LOBBY_GRACE_MS = '60000';
+process.env.NEXT_MS = '60'; process.env.WALL_BOT_MS = '10'; process.env.POKER_RESULT_MS = '400'; process.env.LOBBY_GRACE_MS = '60000'; process.env.GRAD_BOT_MS = '10'; process.env.GRAD_REVEAL_MS = '300'; process.env.GRAD_END_MS = '300';
 const WebSocket = require('ws');
 const { server, rooms } = require('../server.js');
 const sleep = t => new Promise(r => setTimeout(r, t));
@@ -91,6 +91,45 @@ async function testWall() {
   const g1 = x.last.g.game;
   ok(g1.walls.length === 1 && g1.pieces.map(q => q.i).join() === pos0 && g1.turn !== turn0, 'wall: timeout builds one wall, pieces stay, turn passes');
   [x, y].forEach(c => c.ws.close());
+}
+
+async function testGrad() {
+  console.log('--- Gradient');
+  const [a, b] = await room(2, 'grad', { level: 1 });
+  ok(a.last.game === 'grad' && a.last.max === 2 && a.last.bots, 'grad: room created (2 seats, bots allowed)');
+  a.send({ t: 'start' }); await sleep(80);
+  ok(a.last.status === 'play' && a.last.g.phase === 'setup', 'grad: started in setup phase');
+  a.send({ t: 'act', op: 'set', v: [9, 9, 9, 9, 9, 9, 9] }); await sleep(40);
+  ok(!a.last.g.ready[0], 'grad: invalid cups rejected');
+  a.send({ t: 'act', op: 'set', v: [0, 0, 1, 1, 2, 2, 3] }); await sleep(40);
+  b.send({ t: 'act', op: 'set', v: [1, 1, 2, 2, 3, 3, 4] }); await sleep(60);
+  const ga = a.last.g, gb = b.last.g;
+  ok(ga.phase === 'play' && ga.cups.join() === '0,0,1,1,2,2,3' && gb.cups.join() === '1,1,2,2,3,3,4', 'grad: each side sees only its own coins');
+  ok(!JSON.stringify(ga).includes('1,1,2,2,3,3,4') && !JSON.stringify(gb).includes('0,0,1,1,2,2,3'), 'grad: opponent coins never sent');
+  const L = ga.leader === 0 ? a : b, F = L === a ? b : a;
+  F.send({ t: 'act', op: 'pick', k: 0 }); await sleep(40);
+  ok(F.last.g.myPick == null, 'grad: follower cannot pick first');
+  L.send({ t: 'act', op: 'pick', k: 3 }); await sleep(60);
+  ok(F.last.g.opPick === 3 && F.last.g.turn === F.last.you, 'grad: follower sees the picked colour and is up');
+  F.send({ t: 'act', op: 'pick', k: 6 }); await sleep(60);
+  ok(a.last.g.phase === 'reveal' && a.last.g.hist.length === 1 && a.last.g.hist[0].v.length === 2, 'grad: reveal shows both coins');
+  a.send({ t: 'act', op: 'ack' }); await sleep(40); ok(a.last.g.phase === 'reveal', 'grad: waits for both acks');
+  b.send({ t: 'act', op: 'ack' }); await sleep(60); ok(a.last.g.phase === 'play' && a.last.g.round === 1, 'grad: next round after both acks');
+  [a, b].forEach(c => c.ws.close()); await sleep(50);
+  // เล่นกับบอทจนจบแมตช์ (คนกดต่อเอง)
+  const [h] = await room(1, 'grad', { level: 1 });
+  h.send({ t: 'addbot' }); await sleep(60); h.send({ t: 'start' }); await sleep(60);
+  let did = 0;
+  for (let n = 0; n < 900 && h.last.g.phase !== 'matchEnd'; n++) {
+    const g = h.last.g;
+    if (g.phase === 'setup' && !g.ready[0]) h.send({ t: 'act', op: 'set', v: [0, 0, 1, 1, 2, 3, 4] });
+    else if (g.phase === 'play' && g.turn === 0) { const k = g.used.findIndex(u => !u); h.send({ t: 'act', op: 'pick', k }); }
+    else if ((g.phase === 'reveal' || g.phase === 'gameEnd') && !g.ack[0]) h.send({ t: 'act', op: 'ack' });
+    did++; await sleep(15);
+  }
+  ok(h.last.g.phase === 'matchEnd' && h.last.over, 'grad: human vs bot plays the whole match (' + h.last.g.game + ' games)');
+  h.send({ t: 'again' }); await sleep(60); ok(h.last.status === 'lobby', 'grad: host returns to lobby after match');
+  h.ws.close();
 }
 
 async function testLink() {
@@ -211,7 +250,7 @@ async function testHitOpts() {
   xs.send({ t: 'opt', k: 'level', v: 7 }); await sleep(30); ok(xs.last.opts.level === 0, 'invalid option ignored');
   xs.send({ t: 'opt', k: 'level', v: 1 }); await sleep(30); ok(xs.last.opts.level === 1, 'host can change option');
   xs.ws.close();
-  await testHit(); await testWall(); await testLink(); await testPoker(); await testHitOpts();
+  await testHit(); await testWall(); await testLink(); await testPoker(); await testHitOpts(); await testGrad();
   await sleep(300);
   console.log('rooms left: ' + rooms.size);
   console.log(fail ? 'FAILED ' + fail : 'ALL PASSED'); process.exit(fail ? 1 : 0);
