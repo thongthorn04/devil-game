@@ -96,8 +96,15 @@ details p{color:var(--mute);margin:8px 0 0}
 .gbox .wrow{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
 .gbox select{font:inherit;font-weight:500;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .gbox button{padding:6px 12px;border-radius:8px}
-.gscore{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:14px;color:var(--mute)}
-.gscore b{color:var(--text)}
+.gscore{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;font-size:14px;color:var(--mute)}
+.gsinfo{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.gsrow{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:8px;border:1px solid transparent}
+.gsrow.on{border-color:var(--p1)}
+.gsrow b{color:var(--text);min-width:4.5em}
+.gpips{display:flex;gap:5px}
+.gpip{display:block;width:14px;height:28px;border-radius:4px;border:2px solid var(--p1);background:transparent;box-sizing:border-box}
+.gpip.f{background:var(--p1)}
+.gpts{margin-left:auto;font:700 24px var(--display);color:var(--text)}
 .gmsg{margin:8px 0;font-weight:700;min-height:44px}
 .gmsg button{margin-left:6px}
 .glab{font-size:13px;color:var(--mute);margin:10px 0 4px}
@@ -2453,9 +2460,14 @@ applyLang();
     [opR, meR, mid, tray, act, hist].forEach(function (e) { e.textContent = ''; });
     err.textContent = ''; msg.textContent = '';
     score.textContent = '';
-    var l = h('span'); l.appendChild(document.createTextNode(L('เกมที่ ', 'Game ') + v.game + L(' · ชนะ ', ' · wins ')));
-    var b1 = h('b', null, NM(you) + ' ' + v.wins[you] + ' – ' + v.wins[op] + ' ' + NM(op)); l.appendChild(b1); score.appendChild(l);
-    var r = h('span', null, v.phase === 'setup' ? L('วางเหรียญ', 'Place coins') : v.phase === 'matchEnd' ? L('จบแมตช์', 'Match over') : L('รอบ ', 'Round ') + Math.min(v.round + 1, 7) + '/7 · ' + L('คะแนน ', 'score ') + v.score[you] + ' – ' + v.score[op]); score.appendChild(r);
+    var info = h('div', 'gsinfo'); info.appendChild(h('span', null, L('เกมที่ ', 'Game ') + v.game + ' · ' + (v.phase === 'setup' ? L('วางเหรียญ', 'Place coins') : v.phase === 'matchEnd' ? L('จบแมตช์', 'Match over') : L('รอบ ', 'Round ') + Math.min(v.round + 1, 7) + '/7')));
+    info.appendChild(h('span', null, L('แท่ง = เกมที่ชนะ (ครบ 2 ชนะแมตช์) · เลข = คะแนนในเกมนี้', 'Bars = games won (2 wins the match) · number = points this game')));
+    score.appendChild(info);
+    [you, op].forEach(function (p) {
+      var row = h('div', 'gsrow' + (v.phase === 'play' && v.turn === p ? ' on' : '')); row.appendChild(h('b', null, NM(p)));
+      var pips = h('span', 'gpips'); for (var n = 0; n < 2; n++) pips.appendChild(h('i', 'gpip' + (n < v.wins[p] ? ' f' : '')));
+      row.appendChild(pips); row.appendChild(h('span', 'gpts', String(v.score[p]))); score.appendChild(row);
+    });
     var mt = false, who = '';
     $('gOpLab').textContent = NM(op) + L(' (เห็นแค่สี)', ' (colours only)'); $('gMeLab').textContent = spec ? '' : L('แก้วของคุณ', 'Your cups') + (v.phase === 'setup' ? L(' — วางเหรียญ', ' — place your coins') : '');
     // แก้วของอีกฝ่าย: จัดเป็นกลุ่มตามสี เพราะไม่รู้ว่าซ้ายหรือขวา
@@ -2503,7 +2515,7 @@ applyLang();
     // ประวัติรอบ
     v.hist.forEach(function (x, n) {
       var mine = x.v[you], theirs = x.v[op], c = x.w < 0 ? '' : x.w === you ? 'w' : 'l';
-      hist.appendChild(h('span', c, (n + 1) + ': ' + mine + ' vs ' + theirs));
+      hist.appendChild(h('span', c, (n + 1) + ': ' + NM(you) + ' ' + mine + ' · ' + NM(op) + ' ' + theirs));
     });
     // แถบบอกตา
     if (window.TurnPill) {
